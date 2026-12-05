@@ -40,13 +40,13 @@ document.addEventListener('DOMContentLoaded', () => {
    * Login / Session Screen
    * ====================================================================== */
   function showLoginScreen() {
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display  = 'flex';
+    document.getElementById('app-screen').style.display    = 'none';
   }
 
   function hideLoginScreen() {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app-screen').style.display = 'flex';
+    document.getElementById('login-screen').style.display  = 'none';
+    document.getElementById('app-screen').style.display    = 'flex';
   }
 
   document.getElementById('guest-signin-btn').addEventListener('click', async () => {
@@ -90,9 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userEmail) userEmail.textContent = user.email || (user.isGuest ? 'guest@planee.local' : 'developer@planee.local');
 
     // Loading overlay
-    const overlay = document.getElementById('loading-overlay');
+    const overlay  = document.getElementById('loading-overlay');
     const mainContent = document.getElementById('main-content');
-    overlay.style.display = 'flex';
+    overlay.style.display    = 'flex';
     mainContent.style.display = 'none';
 
     setSyncState('syncing');
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setSyncState('idle');
-    overlay.style.display = 'none';
+    overlay.style.display    = 'none';
     mainContent.style.display = 'flex';
 
     // Real-time listener
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem('planee_guest_active');
     window.store._unsubscribeTasks?.();
     window.store._unsubscribeCats?.();
-    window.store.tasks = [];
+    window.store.tasks      = [];
     window.store.categories = [];
     window.store._changeListeners = [];
     try {
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
    * Storage Sync Status Indicator
    * ====================================================================== */
   function setSyncState(s) {
-    const ind = document.getElementById('sync-indicator');
+    const ind   = document.getElementById('sync-indicator');
     const label = document.getElementById('sync-label');
     if (!ind) return;
     ind.className = `sync-indicator sync-${s}`;
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
       priority: state.priority, search: state.search, sort: state.sort
     });
 
-    const viewList = document.getElementById('view-list');
+    const viewList   = document.getElementById('view-list');
     const viewKanban = document.getElementById('view-kanban');
     const viewAgenda = document.getElementById('view-agenda');
     const emptyState = document.getElementById('empty-state');
@@ -218,18 +218,18 @@ document.addEventListener('DOMContentLoaded', () => {
       viewList.style.display = viewKanban.style.display = viewAgenda.style.display = 'none';
     } else {
       emptyState.style.display = 'none';
-      viewList.style.display = state.displayMode === 'list' ? 'block' : 'none';
+      viewList.style.display   = state.displayMode === 'list'   ? 'block' : 'none';
       viewKanban.style.display = state.displayMode === 'kanban' ? 'block' : 'none';
       viewAgenda.style.display = state.displayMode === 'agenda' ? 'block' : 'none';
-      if (state.displayMode === 'list') window.ui.renderListView(tasks, state.view);
+      if      (state.displayMode === 'list')   window.ui.renderListView(tasks, state.view);
       else if (state.displayMode === 'kanban') window.ui.renderKanbanView(tasks);
-      else window.ui.renderAgendaView(tasks);
+      else                                     window.ui.renderAgendaView(tasks);
     }
   }
 
   function updateHeaderTitles() {
     const titleEl = document.getElementById('current-view-title');
-    const subEl = document.getElementById('current-view-subtitle');
+    const subEl   = document.getElementById('current-view-subtitle');
     if (!titleEl) return;
     if (state.category !== 'all') {
       const cat = window.store.getCategoryById(state.category);
@@ -238,15 +238,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const map = {
-      all: ['all_tasks', 'Complete listing of active and scheduled tasks'],
-      today: ['due_today', 'Items scheduled with deadline for today'],
-      upcoming: ['upcoming', 'Items scheduled for upcoming days/weeks'],
-      overdue: ['overdue', 'Items past deadline requiring immediate resolution'],
-      completed: ['completed', 'Historical archive of closed task records'],
+      all:       ['all_tasks',     'Complete listing of active and scheduled tasks'],
+      today:     ['due_today',     'Items scheduled with deadline for today'],
+      upcoming:  ['upcoming',      'Items scheduled for upcoming days/weeks'],
+      overdue:   ['overdue',       'Items past deadline requiring immediate resolution'],
+      completed: ['completed',     'Historical archive of closed task records'],
     };
     const [title, sub] = map[state.view] || map.all;
     titleEl.textContent = title;
-    subEl.textContent = sub;
+    subEl.textContent   = sub;
   }
 
   /* =========================================================================
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await window.store.addTask({
           title, categoryId: catId,
           priority: document.getElementById('quick-add-priority').value || 'medium',
-          dueDate: document.getElementById('quick-add-date').value || window.store.getDateOffset(0)
+          dueDate:  document.getElementById('quick-add-date').value || window.store.getDateOffset(0)
         });
         document.getElementById('quick-add-input').value = '';
         window.ui.showToast(`created task in [${window.store.getCategoryById(catId).name}]`, 'info', '+');
@@ -368,11 +368,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Open Edit Modal
-      const editBtn = e.target.closest('.task-action-btn.btn-edit');
+      const editBtn  = e.target.closest('.task-action-btn.btn-edit');
       const cardMain = e.target.closest('.task-main-info');
-      const kanCard = e.target.closest('.kanban-card');
+      const kanCard  = e.target.closest('.kanban-card');
       if (editBtn || cardMain || (kanCard && !e.target.closest('.kanban-status-select'))) {
-        const card = editBtn ? editBtn.closest('.task-card') : (cardMain ? cardMain.closest('.task-card') : kanCard);
+        const card   = editBtn ? editBtn.closest('.task-card') : (cardMain ? cardMain.closest('.task-card') : kanCard);
         const taskId = card?.getAttribute('data-task-id');
         if (taskId) openTaskModal(taskId);
         return;
@@ -396,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('empty-clear-filter-btn').addEventListener('click', resetFilters);
 
     // Task Modal Handlers
-    document.getElementById('close-task-modal-btn').addEventListener('click', closeTaskModal);
+    document.getElementById('close-task-modal-btn').addEventListener('click',  closeTaskModal);
     document.getElementById('cancel-task-modal-btn').addEventListener('click', closeTaskModal);
     document.getElementById('task-modal').addEventListener('click', (e) => {
       if (e.target.id === 'task-modal') closeTaskModal();
@@ -449,9 +449,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('cat-name-input').value.trim();
+      const name  = document.getElementById('cat-name-input').value.trim();
       if (!name) return;
-      const icon = document.querySelector('#emoji-picker .emoji-btn.active')?.getAttribute('data-emoji') || 'folder';
+      const icon  = document.querySelector('#emoji-picker .emoji-btn.active')?.getAttribute('data-emoji')   || 'folder';
       const color = document.querySelector('#color-picker .color-swatch.active')?.getAttribute('data-color') || '#58a6ff';
       await withSync(async () => {
         const cat = await window.store.addCategory(name, icon, color);
@@ -558,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-      if (e.key === '/' && !inInput) { e.preventDefault(); document.getElementById('global-search').focus(); }
+      if (e.key === '/' && !inInput)                   { e.preventDefault(); document.getElementById('global-search').focus(); }
       if (e.key === 'Escape') {
         closeTaskModal();
         document.getElementById('category-modal').style.display = 'none';
@@ -626,27 +626,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (taskId) {
       const task = window.store.getTaskById(taskId);
       if (!task) return;
-      document.getElementById('modal-task-title').textContent = `task_details: #${task.id.slice(-6)}`;
-      document.getElementById('task-form-id').value = task.id;
-      document.getElementById('task-form-title').value = task.title;
-      document.getElementById('task-form-category').value = task.categoryId;
-      document.getElementById('task-form-priority').value = task.priority;
-      document.getElementById('task-form-due-date').value = task.dueDate || window.store.getDateOffset(0);
-      document.getElementById('task-form-due-time').value = task.dueTime || '';
-      document.getElementById('task-form-description').value = task.description || '';
-      document.getElementById('task-form-tags').value = (task.tags || []).join(', ');
+      document.getElementById('modal-task-title').textContent          = `task_details: #${task.id.slice(-6)}`;
+      document.getElementById('task-form-id').value                    = task.id;
+      document.getElementById('task-form-title').value                 = task.title;
+      document.getElementById('task-form-category').value              = task.categoryId;
+      document.getElementById('task-form-priority').value              = task.priority;
+      document.getElementById('task-form-due-date').value              = task.dueDate || window.store.getDateOffset(0);
+      document.getElementById('task-form-due-time').value              = task.dueTime || '';
+      document.getElementById('task-form-description').value           = task.description || '';
+      document.getElementById('task-form-tags').value                  = (task.tags || []).join(', ');
       state.modalSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
       delBtn.style.display = 'inline-flex';
     } else {
-      document.getElementById('modal-task-title').textContent = 'new_task';
-      document.getElementById('task-form-id').value = '';
-      document.getElementById('task-form-title').value = '';
-      document.getElementById('task-form-category').value = state.category !== 'all' ? state.category : 'office';
-      document.getElementById('task-form-priority').value = 'medium';
-      document.getElementById('task-form-due-date').value = window.store.getDateOffset(0);
-      document.getElementById('task-form-due-time').value = '';
-      document.getElementById('task-form-description').value = '';
-      document.getElementById('task-form-tags').value = '';
+      document.getElementById('modal-task-title').textContent          = 'new_task';
+      document.getElementById('task-form-id').value                    = '';
+      document.getElementById('task-form-title').value                 = '';
+      document.getElementById('task-form-category').value              = state.category !== 'all' ? state.category : 'office';
+      document.getElementById('task-form-priority').value              = 'medium';
+      document.getElementById('task-form-due-date').value              = window.store.getDateOffset(0);
+      document.getElementById('task-form-due-time').value              = '';
+      document.getElementById('task-form-description').value           = '';
+      document.getElementById('task-form-tags').value                  = '';
       state.modalSubtasks = [];
       delBtn.style.display = 'none';
     }
@@ -661,14 +661,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function saveTaskModal() {
-    const id = document.getElementById('task-form-id').value;
-    const title = document.getElementById('task-form-title').value.trim();
-    const categoryId = document.getElementById('task-form-category').value;
-    const priority = document.getElementById('task-form-priority').value;
-    const dueDate = document.getElementById('task-form-due-date').value;
-    const dueTime = document.getElementById('task-form-due-time').value;
+    const id          = document.getElementById('task-form-id').value;
+    const title       = document.getElementById('task-form-title').value.trim();
+    const categoryId  = document.getElementById('task-form-category').value;
+    const priority    = document.getElementById('task-form-priority').value;
+    const dueDate     = document.getElementById('task-form-due-date').value;
+    const dueTime     = document.getElementById('task-form-due-time').value;
     const description = document.getElementById('task-form-description').value.trim();
-    const tags = document.getElementById('task-form-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+    const tags        = document.getElementById('task-form-tags').value.split(',').map(t => t.trim()).filter(Boolean);
     if (!title) return;
 
     const saveBtn = document.getElementById('save-task-btn');

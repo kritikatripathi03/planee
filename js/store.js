@@ -9,19 +9,19 @@
 
 class PlaneeStore {
   constructor() {
-    this.db = window.firestoreDb;
-    this.uid = null;
-    this.categories = [];
-    this.tasks = [];
-    this._changeListeners = [];
-    this._unsubscribeTasks = null;
-    this._unsubscribeCats = null;
+    this.db                 = window.firestoreDb;
+    this.uid                = null;
+    this.categories         = [];
+    this.tasks              = [];
+    this._changeListeners   = [];
+    this._unsubscribeTasks  = null;
+    this._unsubscribeCats   = null;
   }
 
   /* -------------------------------------------------------------------------
    * Collection References
    * ---------------------------------------------------------------------- */
-  _tasksRef() { return this.db.collection('users').doc(this.uid).collection('tasks'); }
+  _tasksRef()      { return this.db.collection('users').doc(this.uid).collection('tasks'); }
   _categoriesRef() { return this.db.collection('users').doc(this.uid).collection('categories'); }
 
   /* -------------------------------------------------------------------------
@@ -64,7 +64,7 @@ class PlaneeStore {
         .onSnapshot(snap => {
           this.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           if (!catsReady) { catsReady = true; checkReady(); }
-          else this._notifyListeners();
+          else             this._notifyListeners();
         }, err => {
           console.warn('Categories listener error, using fallback:', err);
           this._loadGuestData();
@@ -77,7 +77,7 @@ class PlaneeStore {
         .onSnapshot(snap => {
           this.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           if (!tasksReady) { tasksReady = true; checkReady(); }
-          else this._notifyListeners();
+          else              this._notifyListeners();
         }, err => {
           console.warn('Tasks listener error, using fallback:', err);
           this._loadGuestData();
@@ -96,11 +96,11 @@ class PlaneeStore {
       this.categories = JSON.parse(localCats);
     } else {
       this.categories = [
-        { id: 'office', name: 'Office Work', icon: 'briefcase', color: '#58a6ff', isDefault: true },
-        { id: 'personal', name: 'Personal', icon: 'home', color: '#2ea043', isDefault: true },
-        { id: 'study', name: 'Learning & Docs', icon: 'book', color: '#d29922', isDefault: false },
-        { id: 'devops', name: 'Infra & DevOps', icon: 'wrench', color: '#38bdf8', isDefault: false },
-        { id: 'errands', name: 'Errands', icon: 'cart', color: '#8b949e', isDefault: false },
+        { id: 'office',   name: 'Office Work',       icon: 'briefcase', color: '#58a6ff', isDefault: true  },
+        { id: 'personal', name: 'Personal',           icon: 'home',      color: '#2ea043', isDefault: true  },
+        { id: 'study',    name: 'Learning & Docs',    icon: 'book',      color: '#d29922', isDefault: false },
+        { id: 'devops',   name: 'Infra & DevOps',     icon: 'wrench',    color: '#38bdf8', isDefault: false },
+        { id: 'errands',  name: 'Errands',            icon: 'cart',      color: '#8b949e', isDefault: false },
       ];
       localStorage.setItem('planee_categories_v3', JSON.stringify(this.categories));
     }
@@ -117,11 +117,11 @@ class PlaneeStore {
   }
 
   _seedLocalDemoData() {
-    const today = this.getDateOffset(0);
+    const today     = this.getDateOffset(0);
     const yesterday = this.getDateOffset(-1);
-    const tomorrow = this.getDateOffset(1);
-    const dayAfter = this.getDateOffset(3);
-    const nextWeek = this.getDateOffset(7);
+    const tomorrow  = this.getDateOffset(1);
+    const dayAfter  = this.getDateOffset(3);
+    const nextWeek  = this.getDateOffset(7);
 
     this.tasks = [
       { id: 'task_1', title: 'Prepare Q3 Architecture & RFC Migration Spec', categoryId: 'office', priority: 'urgent', dueDate: today, dueTime: '15:00', description: 'Review schema changes with infra team and verify zero-downtime replication strategy.', subtasks: [{ id: 'st1', title: 'Run DB benchmark', completed: true }, { id: 'st2', title: 'Review pull request with team lead', completed: false }], tags: ['architecture', 'rfc'], status: 'in_progress', completed: false, completedAt: null, createdAt: new Date().toISOString() },
@@ -144,11 +144,11 @@ class PlaneeStore {
     if (!snap.empty) return;
 
     const defaults = [
-      { id: 'office', name: 'Office Work', icon: 'briefcase', color: '#58a6ff', isDefault: true },
-      { id: 'personal', name: 'Personal', icon: 'home', color: '#2ea043', isDefault: true },
-      { id: 'study', name: 'Learning & Docs', icon: 'book', color: '#d29922', isDefault: false },
-      { id: 'devops', name: 'Infra & DevOps', icon: 'wrench', color: '#38bdf8', isDefault: false },
-      { id: 'errands', name: 'Errands', icon: 'cart', color: '#8b949e', isDefault: false },
+      { id: 'office',   name: 'Office Work',       icon: 'briefcase', color: '#58a6ff', isDefault: true  },
+      { id: 'personal', name: 'Personal',           icon: 'home',      color: '#2ea043', isDefault: true  },
+      { id: 'study',    name: 'Learning & Docs',    icon: 'book',      color: '#d29922', isDefault: false },
+      { id: 'devops',   name: 'Infra & DevOps',     icon: 'wrench',    color: '#38bdf8', isDefault: false },
+      { id: 'errands',  name: 'Errands',            icon: 'cart',      color: '#8b949e', isDefault: false },
     ];
 
     const batch = this.db.batch();
@@ -171,10 +171,10 @@ class PlaneeStore {
   /* -------------------------------------------------------------------------
    * Categories CRUD
    * ---------------------------------------------------------------------- */
-  getCategories() { return this.categories; }
+  getCategories()    { return this.categories; }
   getCategoryById(id) {
     return this.categories.find(c => c.id === id) ||
-      { id: 'other', name: 'General', icon: 'pin', color: '#58a6ff' };
+           { id: 'other', name: 'General', icon: 'pin', color: '#58a6ff' };
   }
 
   async addCategory(name, icon = 'folder', color = '#58a6ff') {
@@ -214,7 +214,7 @@ class PlaneeStore {
       return;
     }
 
-    const snap = await this._tasksRef().where('categoryId', '==', id).get();
+    const snap  = await this._tasksRef().where('categoryId', '==', id).get();
     const batch = this.db.batch();
     snap.docs.forEach(d => batch.update(d.ref, { categoryId: 'personal' }));
     batch.delete(this._categoriesRef().doc(id));
@@ -224,8 +224,8 @@ class PlaneeStore {
   /* -------------------------------------------------------------------------
    * Tasks CRUD
    * ---------------------------------------------------------------------- */
-  getTasks() { return this.tasks; }
-  getTaskById(id) { return this.tasks.find(t => t.id === id); }
+  getTasks()       { return this.tasks; }
+  getTaskById(id)  { return this.tasks.find(t => t.id === id); }
 
   async addTask({
     title, categoryId = 'office', priority = 'medium',
@@ -233,16 +233,16 @@ class PlaneeStore {
   }) {
     const data = {
       title: title.trim(), categoryId, priority,
-      dueDate: dueDate || this.getDateOffset(0),
-      dueTime: dueTime || '',
+      dueDate:     dueDate || this.getDateOffset(0),
+      dueTime:     dueTime || '',
       description: description.trim(),
-      subtasks: Array.isArray(subtasks) ? subtasks : [],
-      tags: Array.isArray(tags) ? tags : [],
-      status: 'todo',
-      completed: false,
+      subtasks:    Array.isArray(subtasks) ? subtasks : [],
+      tags:        Array.isArray(tags)     ? tags     : [],
+      status:      'todo',
+      completed:   false,
       completedAt: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt:   new Date().toISOString(),
+      updatedAt:   new Date().toISOString(),
     };
 
     if (this.uid === 'guest_pilot') {
@@ -269,19 +269,19 @@ class PlaneeStore {
 
     if (updates.completed !== undefined) {
       if (updates.completed) {
-        payload.status = 'completed';
+        payload.status      = 'completed';
         payload.completedAt = new Date().toISOString();
       } else {
-        payload.status = task.status === 'completed' ? 'todo' : task.status;
+        payload.status      = task.status === 'completed' ? 'todo' : task.status;
         payload.completedAt = null;
       }
     }
     if (updates.status !== undefined) {
       if (updates.status === 'completed') {
-        payload.completed = true;
+        payload.completed   = true;
         payload.completedAt = payload.completedAt || new Date().toISOString();
       } else {
-        payload.completed = false;
+        payload.completed   = false;
         payload.completedAt = null;
       }
     }
@@ -330,7 +330,7 @@ class PlaneeStore {
       return count;
     }
 
-    const snap = await this._tasksRef().where('completed', '==', true).get();
+    const snap  = await this._tasksRef().where('completed', '==', true).get();
     const batch = this.db.batch();
     snap.docs.forEach(d => batch.delete(d.ref));
     await batch.commit();
@@ -344,18 +344,18 @@ class PlaneeStore {
     view = 'all', category = 'all', status = 'all',
     priority = 'all', search = '', sort = 'dueDateAsc'
   } = {}) {
-    const today = this.getDateOffset(0);
-    let result = [...this.tasks];
+    const today  = this.getDateOffset(0);
+    let result   = [...this.tasks];
 
-    if (view === 'today') result = result.filter(t => t.dueDate === today);
-    else if (view === 'upcoming') result = result.filter(t => t.dueDate > today && !t.completed);
-    else if (view === 'overdue') result = result.filter(t => t.dueDate < today && !t.completed);
+    if      (view === 'today')     result = result.filter(t => t.dueDate === today);
+    else if (view === 'upcoming')  result = result.filter(t => t.dueDate > today  && !t.completed);
+    else if (view === 'overdue')   result = result.filter(t => t.dueDate < today  && !t.completed);
     else if (view === 'completed') result = result.filter(t => t.completed);
 
     if (category !== 'all') result = result.filter(t => t.categoryId === category);
-    if (status === 'active') result = result.filter(t => !t.completed);
-    if (status === 'completed') result = result.filter(t => t.completed);
-    if (priority !== 'all') result = result.filter(t => t.priority === priority);
+    if (status === 'active')    result = result.filter(t => !t.completed);
+    if (status === 'completed') result = result.filter(t =>  t.completed);
+    if (priority !== 'all')  result = result.filter(t => t.priority === priority);
 
     if (search?.trim()) {
       const q = search.trim().toLowerCase();
@@ -374,8 +374,8 @@ class PlaneeStore {
     result.sort((a, b) => {
       if (a.completed !== b.completed && view !== 'completed') return a.completed ? 1 : -1;
       switch (sort) {
-        case 'dueDateAsc': return (a.dueDate || '').localeCompare(b.dueDate || '');
-        case 'dueDateDesc': return (b.dueDate || '').localeCompare(a.dueDate || '');
+        case 'dueDateAsc':   return (a.dueDate || '').localeCompare(b.dueDate || '');
+        case 'dueDateDesc':  return (b.dueDate || '').localeCompare(a.dueDate || '');
         case 'priorityDesc': return (pw[b.priority] || 0) - (pw[a.priority] || 0) || (a.dueDate || '').localeCompare(b.dueDate || '');
         case 'createdDesc': {
           const ta = a.createdAt?.toDate?.().toISOString() ?? (a.createdAt || '');
@@ -394,12 +394,12 @@ class PlaneeStore {
    * Statistics
    * ---------------------------------------------------------------------- */
   getStatistics() {
-    const today = this.getDateOffset(0);
-    const total = this.tasks.length;
-    const completed = this.tasks.filter(t => t.completed).length;
-    const dueToday = this.tasks.filter(t => t.dueDate === today && !t.completed).length;
-    const overdue = this.tasks.filter(t => t.dueDate < today && !t.completed).length;
-    const upcoming = this.tasks.filter(t => t.dueDate > today && !t.completed).length;
+    const today     = this.getDateOffset(0);
+    const total     = this.tasks.length;
+    const completed = this.tasks.filter(t =>  t.completed).length;
+    const dueToday  = this.tasks.filter(t =>  t.dueDate === today && !t.completed).length;
+    const overdue   = this.tasks.filter(t =>  t.dueDate <  today && !t.completed).length;
+    const upcoming  = this.tasks.filter(t =>  t.dueDate >  today && !t.completed).length;
 
     const categoryCounts = {};
     this.categories.forEach(c => {
@@ -408,9 +408,9 @@ class PlaneeStore {
 
     return {
       total, completed,
-      active: total - completed,
+      active:   total - completed,
       dueToday, overdue, upcoming,
-      rate: total > 0 ? Math.round((completed / total) * 100) : 0,
+      rate:     total > 0 ? Math.round((completed / total) * 100) : 0,
       categoryCounts
     };
   }
@@ -425,11 +425,11 @@ class PlaneeStore {
       return;
     }
 
-    const today = this.getDateOffset(0);
+    const today     = this.getDateOffset(0);
     const yesterday = this.getDateOffset(-1);
-    const tomorrow = this.getDateOffset(1);
-    const dayAfter = this.getDateOffset(3);
-    const nextWeek = this.getDateOffset(7);
+    const tomorrow  = this.getDateOffset(1);
+    const dayAfter  = this.getDateOffset(3);
+    const nextWeek  = this.getDateOffset(7);
 
     const demos = [
       { title: 'Prepare Q3 Architecture & RFC Migration Spec', categoryId: 'office', priority: 'urgent', dueDate: today, dueTime: '15:00', description: 'Review schema changes with infra team and verify zero-downtime replication strategy.', subtasks: [{ id: 'st1', title: 'Run DB benchmark', completed: true }, { id: 'st2', title: 'Review pull request with team lead', completed: false }], tags: ['architecture', 'rfc'], status: 'in_progress', completed: false, completedAt: null },
@@ -462,12 +462,12 @@ class PlaneeStore {
     const payload = {
       version: '4.0-developer-cli',
       exportedAt: new Date().toISOString(),
-      uid: this.uid,
+      uid:  this.uid,
       categories: this.categories,
       tasks: this.tasks.map(t => ({ ...t, createdAt: toISO(t.createdAt), updatedAt: toISO(t.updatedAt) }))
     };
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    const a   = document.createElement('a');
+    a.href    = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     a.download = `planee-export-${this.getDateOffset(0)}.json`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
