@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Planee — Developer Task &amp; To-Do Terminal</title>
-  <meta name="description" content="Planee is a clean developer/terminal-themed task planner with due dates, office/personal categories, and instant cloud sync.">
+  <meta name="description"
+    content="Planee is a clean developer/terminal-themed task planner with due dates, office/personal categories, and instant cloud sync.">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><rect width=%2224%22 height=%2224%22 rx=%224%22 fill=%22%23000000%22 stroke=%22none%22/><polyline points=%226 17 11 12 6 7%22/><line x1=%2212%22 y1=%2217%22 x2=%2218%22 y2=%2217%22/></svg>">
 
   <!-- Firebase SDK (compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
+
 <body>
   <!-- =====================================================================
        LOGIN SCREEN (Terminal Authenticator Window)
@@ -32,15 +36,23 @@
       <div class="login-body">
         <div class="login-prompt-icon">&gt;_</div>
         <h1 class="login-title">planee.sh</h1>
-        <p class="login-subtitle">Developer Task &amp; Project Workspace. Organize Office &amp; Personal tasks with due dates, priorities, and subtasks.</p>
+        <p class="login-subtitle">Developer Task &amp; Project Workspace. Organize Office &amp; Personal tasks with due
+          dates, priorities, and subtasks.</p>
 
         <div id="file-protocol-warning" class="protocol-warning" style="display:none;">
-          <span style="font-size:14px;">ℹ️</span>
-          <span>Running via <code>file://</code>. For Google Sign-In, start local server: <code>npm start</code> &rarr; <b>http://localhost:8080</b>. Or click <b>Guest / Local Dev</b> below for instant access!</span>
+          <span class="login-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg></span>
+          <span>Running via <code>file://</code>. For Google Sign-In, start local server: <code>npm start</code> &rarr;
+            <b>http://localhost:8080</b>. Or click <b>Guest / Local Dev</b> below for instant access!</span>
         </div>
 
         <button id="google-signin-btn" class="google-signin-btn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="google-icon" alt="Google">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="google-icon"
+            alt="Google">
           <span>Authenticate with Google</span>
         </button>
 
@@ -55,9 +67,22 @@
         <p id="login-error" class="login-error"></p>
 
         <div class="login-features">
-          <div class="login-feature"><span>📁</span><span>Office &amp; Personal categories with custom tags</span></div>
-          <div class="login-feature"><span>📅</span><span>Due dates, countdowns, and overdue alerts</span></div>
-          <div class="login-feature"><span>🌗</span><span>Developer Dark &amp; Light themes</span></div>
+          <div class="login-feature"><span class="login-feature-icon"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg></span><span>Office &amp; Personal categories with custom tags</span></div>
+          <div class="login-feature"><span class="login-feature-icon"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg></span><span>Due dates, countdowns, and overdue alerts</span></div>
+          <div class="login-feature"><span class="login-feature-icon"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18" />
+              </svg></span><span>Developer Dark &amp; Light themes</span></div>
         </div>
       </div>
     </div>
@@ -77,8 +102,11 @@
             <span class="window-dot dot-max"></span>
           </div>
 
-          <button id="sidebar-toggle-btn" class="icon-btn" title="Toggle Sidebar" aria-label="Toggle Navigation Sidebar">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <button id="sidebar-toggle-btn" class="icon-btn" title="Toggle Sidebar"
+            aria-label="Toggle Navigation Sidebar">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
           </button>
 
           <div class="logo">
@@ -101,9 +129,11 @@
           </div>
           <div class="search-box">
             <span class="search-prompt">$</span>
-            <input type="text" id="global-search" placeholder="grep tasks, categories, tags... (Press /)" autocomplete="off">
+            <input type="text" id="global-search" placeholder="grep tasks, categories, tags... (Press /)"
+              autocomplete="off">
             <kbd class="search-kbd">/</kbd>
-            <button id="clear-search-btn" class="clear-search-btn" title="Clear search" aria-label="Clear search" style="display: none;">&times;</button>
+            <button id="clear-search-btn" class="clear-search-btn" title="Clear search" aria-label="Clear search"
+              style="display: none;">&times;</button>
           </div>
         </div>
 
@@ -111,28 +141,43 @@
           <!-- Sync Status Indicator -->
           <div id="sync-indicator" class="sync-indicator sync-idle" title="Storage sync status">
             <svg class="sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="23 4 23 10 17 10"/>
-              <polyline points="1 20 1 14 7 14"/>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
             </svg>
             <span id="sync-label">SYNCED</span>
           </div>
 
-          <button id="load-demo-btn" class="btn btn-outline btn-sm btn-mono" title="Seed realistic Office &amp; Personal tasks">
+          <button id="load-demo-btn" class="btn btn-outline btn-sm btn-mono"
+            title="Seed realistic Office &amp; Personal tasks">
             <span>seed_data()</span>
           </button>
 
           <button id="data-manager-btn" class="icon-btn" title="Export / Manage JSON Data" aria-label="Export data">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
           </button>
 
           <!-- Theme Toggle (Dark / Light) -->
-          <button id="theme-toggle-btn" class="theme-pill-btn" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
-            <span id="theme-label-icon">☀️</span>
+          <button id="theme-toggle-btn" class="theme-pill-btn" title="Toggle Dark / Light Theme"
+            aria-label="Toggle theme">
+            <span id="theme-label-icon" class="theme-pill-icon">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            </span>
             <span id="theme-label-text">LIGHT</span>
           </button>
 
@@ -142,7 +187,8 @@
 
           <!-- User Avatar & Dropdown -->
           <div class="user-menu" id="user-menu">
-            <button id="user-avatar-btn" class="user-avatar-btn" type="button" aria-label="User profile options" aria-haspopup="true" aria-expanded="false">
+            <button id="user-avatar-btn" class="user-avatar-btn" type="button" aria-label="User profile options"
+              aria-haspopup="true" aria-expanded="false">
               <img id="user-avatar" class="user-avatar" src="" alt="User avatar">
               <span class="user-avatar-caret">▾</span>
             </button>
@@ -155,9 +201,9 @@
               <div class="user-dropdown-divider"></div>
               <button id="signout-btn" class="user-dropdown-item text-danger" type="button" role="menuitem">
                 <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
                 </svg>
                 <span>exit (sign out)</span>
               </button>
@@ -177,27 +223,48 @@
             <div class="sidebar-title">NAVIGATION</div>
             <nav class="sidebar-nav">
               <button class="nav-item active" data-view="all">
-                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                  </svg></span>
                 <span class="nav-label">all_tasks</span>
                 <span class="nav-count" id="count-all">0</span>
               </button>
               <button class="nav-item" data-view="today">
-                <span class="nav-icon text-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg></span>
                 <span class="nav-label">due_today</span>
                 <span class="nav-count badge-amber" id="count-today">0</span>
               </button>
               <button class="nav-item" data-view="upcoming">
-                <span class="nav-icon text-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg></span>
                 <span class="nav-label">upcoming</span>
                 <span class="nav-count" id="count-upcoming">0</span>
               </button>
               <button class="nav-item" data-view="overdue">
-                <span class="nav-icon text-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg></span>
                 <span class="nav-label">overdue</span>
                 <span class="nav-count badge-red" id="count-overdue">0</span>
               </button>
               <button class="nav-item" data-view="completed">
-                <span class="nav-icon text-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg></span>
                 <span class="nav-label">completed</span>
                 <span class="nav-count" id="count-completed">0</span>
               </button>
@@ -209,7 +276,10 @@
             <div class="sidebar-section-header">
               <span class="sidebar-title">CATEGORIES</span>
               <button id="add-category-btn" class="icon-btn-xs" title="Add New Category" aria-label="Add category">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
               </button>
             </div>
             <div id="category-list" class="category-list"></div>
@@ -226,11 +296,14 @@
                 <div class="progress-bar-fill" id="widget-progress-fill" style="width:0%;"></div>
               </div>
               <div class="widget-stats">
-                <div class="stat-col"><span class="stat-num text-success" id="widget-stat-done">0</span><span class="stat-desc">Closed</span></div>
+                <div class="stat-col"><span class="stat-num text-success" id="widget-stat-done">0</span><span
+                    class="stat-desc">Closed</span></div>
                 <div class="stat-divider"></div>
-                <div class="stat-col"><span class="stat-num text-primary" id="widget-stat-pending">0</span><span class="stat-desc">Open</span></div>
+                <div class="stat-col"><span class="stat-num text-primary" id="widget-stat-pending">0</span><span
+                    class="stat-desc">Open</span></div>
                 <div class="stat-divider"></div>
-                <div class="stat-col"><span class="stat-num text-danger" id="widget-stat-overdue">0</span><span class="stat-desc">Late</span></div>
+                <div class="stat-col"><span class="stat-num text-danger" id="widget-stat-overdue">0</span><span
+                    class="stat-desc">Late</span></div>
               </div>
             </div>
           </div>
@@ -258,15 +331,29 @@
 
                 <div class="view-switcher" role="tablist">
                   <button class="view-switch-btn active" data-display-mode="list" role="tab" aria-selected="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="8" y1="6" x2="21" y2="6" />
+                      <line x1="8" y1="12" x2="21" y2="12" />
+                      <line x1="8" y1="18" x2="21" y2="18" />
+                      <line x1="3" y1="6" x2="3.01" y2="6" />
+                      <line x1="3" y1="12" x2="3.01" y2="12" />
+                      <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
                     <span>list</span>
                   </button>
                   <button class="view-switch-btn" data-display-mode="kanban" role="tab" aria-selected="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="16" rx="1"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="5" height="18" rx="1" />
+                      <rect x="10" y="3" width="5" height="12" rx="1" />
+                      <rect x="17" y="3" width="5" height="16" rx="1" />
+                    </svg>
                     <span>board</span>
                   </button>
                   <button class="view-switch-btn" data-display-mode="agenda" role="tab" aria-selected="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 14 14" />
+                    </svg>
                     <span>timeline</span>
                   </button>
                 </div>
@@ -313,7 +400,9 @@
                 <form id="quick-add-form" class="quick-add-form">
                   <div class="quick-add-main">
                     <span class="quick-add-prompt">+</span>
-                    <input type="text" id="quick-add-input" placeholder="Create task (e.g. Deploy API migration, Buy grocery supplies)..." autocomplete="off" required>
+                    <input type="text" id="quick-add-input"
+                      placeholder="Create task (e.g. Deploy API migration, Buy grocery supplies)..." autocomplete="off"
+                      required>
                   </div>
                   <div class="quick-add-options">
                     <div class="quick-select-wrapper" title="Category">
@@ -321,10 +410,10 @@
                     </div>
                     <div class="quick-select-wrapper" title="Priority">
                       <select id="quick-add-priority" class="quick-select">
-                        <option value="medium">⚡ Medium</option>
-                        <option value="high">🔥 High</option>
-                        <option value="urgent">🚨 Urgent</option>
-                        <option value="low">🌱 Low</option>
+                        <option value="medium">[!MED] Medium</option>
+                        <option value="high">[!HIGH] High</option>
+                        <option value="urgent">[!CRIT] Urgent</option>
+                        <option value="low">[!LOW] Low</option>
                       </select>
                     </div>
                     <div class="quick-date-wrapper" title="Due Date">
@@ -346,10 +435,10 @@
                   <label for="priority-filter-select" class="filter-label">priority:</label>
                   <select id="priority-filter-select" class="control-select">
                     <option value="all">all_priorities</option>
-                    <option value="urgent">🚨 urgent</option>
-                    <option value="high">🔥 high</option>
-                    <option value="medium">⚡ medium</option>
-                    <option value="low">🌱 low</option>
+                    <option value="urgent">!CRIT urgent</option>
+                    <option value="high">!HIGH high</option>
+                    <option value="medium">!MED medium</option>
+                    <option value="low">!LOW low</option>
                   </select>
                 </div>
                 <div class="filter-dropdown-group">
@@ -373,15 +462,27 @@
               <div id="view-kanban" class="tasks-view" style="display:none;">
                 <div class="kanban-board">
                   <div class="kanban-col" data-col="todo">
-                    <div class="kanban-header"><div class="kanban-title-row"><span class="status-dot dot-gray"></span><span class="kanban-col-title">to_do</span><span class="kanban-count" id="kanban-count-todo">0</span></div></div>
+                    <div class="kanban-header">
+                      <div class="kanban-title-row"><span class="status-dot dot-gray"></span><span
+                          class="kanban-col-title">to_do</span><span class="kanban-count"
+                          id="kanban-count-todo">0</span></div>
+                    </div>
                     <div class="kanban-cards" id="kanban-cards-todo"></div>
                   </div>
                   <div class="kanban-col" data-col="in_progress">
-                    <div class="kanban-header"><div class="kanban-title-row"><span class="status-dot dot-blue"></span><span class="kanban-col-title">in_progress</span><span class="kanban-count" id="kanban-count-in_progress">0</span></div></div>
+                    <div class="kanban-header">
+                      <div class="kanban-title-row"><span class="status-dot dot-blue"></span><span
+                          class="kanban-col-title">in_progress</span><span class="kanban-count"
+                          id="kanban-count-in_progress">0</span></div>
+                    </div>
                     <div class="kanban-cards" id="kanban-cards-in_progress"></div>
                   </div>
                   <div class="kanban-col" data-col="completed">
-                    <div class="kanban-header"><div class="kanban-title-row"><span class="status-dot dot-green"></span><span class="kanban-col-title">completed</span><span class="kanban-count" id="kanban-count-completed">0</span></div></div>
+                    <div class="kanban-header">
+                      <div class="kanban-title-row"><span class="status-dot dot-green"></span><span
+                          class="kanban-col-title">completed</span><span class="kanban-count"
+                          id="kanban-count-completed">0</span></div>
+                    </div>
                     <div class="kanban-cards" id="kanban-cards-completed"></div>
                   </div>
                 </div>
@@ -394,12 +495,14 @@
               <div id="empty-state" class="empty-state" style="display:none;">
                 <div class="empty-illustration">
                   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
-                    <rect x="15" y="15" width="70" height="70" rx="8" stroke-width="2" stroke-dasharray="4 4" opacity="0.6"/>
-                    <path d="M35 50L45 60L65 40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="15" y="15" width="70" height="70" rx="8" stroke-width="2" stroke-dasharray="4 4"
+                      opacity="0.6" />
+                    <path d="M35 50L45 60L65 40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </div>
                 <h3 class="empty-title">0 tasks found</h3>
-                <p class="empty-description" id="empty-description-text">No task records matching the active filter criteria.</p>
+                <p class="empty-description" id="empty-description-text">No task records matching the active filter
+                  criteria.</p>
                 <div class="empty-actions">
                   <button id="empty-add-btn" class="btn btn-primary btn-sm btn-mono">+ create_task</button>
                   <button id="empty-clear-filter-btn" class="btn btn-outline btn-sm btn-mono">reset_filters()</button>
@@ -423,7 +526,8 @@
         <input type="hidden" id="task-form-id">
         <div class="form-group">
           <label for="task-form-title" class="form-label">title <span class="required">*</span></label>
-          <input type="text" id="task-form-title" class="form-control" placeholder="e.g. Review Q3 architectural RFC" required>
+          <input type="text" id="task-form-title" class="form-control" placeholder="e.g. Review Q3 architectural RFC"
+            required>
         </div>
         <div class="form-row-grid">
           <div class="form-group">
@@ -433,10 +537,10 @@
           <div class="form-group">
             <label for="task-form-priority" class="form-label">priority</label>
             <select id="task-form-priority" class="form-control">
-              <option value="low">🌱 Low Priority</option>
-              <option value="medium">⚡ Medium Priority</option>
-              <option value="high">🔥 High Priority</option>
-              <option value="urgent">🚨 Urgent Priority</option>
+              <option value="low">[!LOW] Low Priority</option>
+              <option value="medium">[!MED] Medium Priority</option>
+              <option value="high">[!HIGH] High Priority</option>
+              <option value="urgent">[!CRIT] Urgent Priority</option>
             </select>
           </div>
         </div>
@@ -452,7 +556,8 @@
         </div>
         <div class="form-group">
           <label for="task-form-description" class="form-label">description &amp; notes</label>
-          <textarea id="task-form-description" class="form-control" rows="3" placeholder="Context, specs, PR links, or checklist notes..."></textarea>
+          <textarea id="task-form-description" class="form-control" rows="3"
+            placeholder="Context, specs, PR links, or checklist notes..."></textarea>
         </div>
         <div class="form-group">
           <div class="subtask-header">
@@ -493,21 +598,64 @@
       <form id="category-form" class="modal-form">
         <div class="form-group">
           <label for="cat-name-input" class="form-label">category_name <span class="required">*</span></label>
-          <input type="text" id="cat-name-input" class="form-control" placeholder="e.g. Side Project, DevOps, Fitness" required>
+          <input type="text" id="cat-name-input" class="form-control" placeholder="e.g. Side Project, DevOps, Fitness"
+            required>
         </div>
         <div class="form-group">
           <label class="form-label">icon</label>
           <div class="emoji-picker-row" id="emoji-picker">
-            <button type="button" class="emoji-btn active" data-emoji="📁">📁</button>
-            <button type="button" class="emoji-btn" data-emoji="💼">💼</button>
-            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-            <button type="button" class="emoji-btn" data-emoji="🚀">🚀</button>
-            <button type="button" class="emoji-btn" data-emoji="🎯">🎯</button>
-            <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
-            <button type="button" class="emoji-btn" data-emoji="🔧">🔧</button>
-            <button type="button" class="emoji-btn" data-emoji="💰">💰</button>
-            <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
-            <button type="button" class="emoji-btn" data-emoji="🏃">🏃</button>
+            <button type="button" class="emoji-btn active" data-emoji="folder" title="Folder"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="briefcase" title="Work"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="home" title="Home"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="rocket" title="Launch"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                <path
+                  d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="target" title="Goals"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="bulb" title="Ideas"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+                <path
+                  d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="wrench" title="Infra"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="terminal" title="CLI"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5" />
+                <line x1="12" y1="19" x2="20" y2="19" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="book" title="Docs"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg></button>
+            <button type="button" class="emoji-btn" data-emoji="activity" title="Activity"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg></button>
           </div>
         </div>
         <div class="form-group">
@@ -562,4 +710,5 @@
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>
