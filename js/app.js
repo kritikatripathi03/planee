@@ -168,6 +168,54 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /* =========================================================================
+   * In-App Terminal Confirmation Dialog (replaces browser confirm())
+   * ====================================================================== */
+  let activeConfirmResolve = null;
+
+  function showConfirmModal({
+    title = 'confirm_action',
+    message = 'Are you sure?',
+    confirmText = 'delete_record()',
+    variant = 'danger'
+  } = {}) {
+    const modal = document.getElementById('confirm-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const msgEl = document.getElementById('confirm-modal-message');
+    const okBtn = document.getElementById('confirm-ok-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+    if (!modal || !okBtn || !cancelBtn) {
+      return Promise.resolve(false);
+    }
+
+    if (activeConfirmResolve) {
+      activeConfirmResolve(false);
+      activeConfirmResolve = null;
+    }
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+    okBtn.textContent = confirmText;
+    okBtn.className = `btn btn-mono ${variant === 'primary' ? 'btn-primary' : 'btn-danger'}`;
+    modal.style.display = 'flex';
+    okBtn.focus();
+
+    return new Promise((resolve) => {
+      activeConfirmResolve = resolve;
+    });
+  }
+
+  function resolveConfirmModal(result) {
+    const modal = document.getElementById('confirm-modal');
+    if (modal) modal.style.display = 'none';
+    if (activeConfirmResolve) {
+      const resolve = activeConfirmResolve;
+      activeConfirmResolve = null;
+      resolve(result);
+    }
+  }
+
+  /* =========================================================================
    * Storage Sync Status Indicator
    * ====================================================================== */
   function setSyncState(s) {
@@ -360,7 +408,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (delBtn) {
         e.stopPropagation();
         const taskId = delBtn.closest('.task-card')?.getAttribute('data-task-id');
-        if (taskId && confirm('Delete this task record?')) {
+        if (!taskId) return;
+        const task = window.store.getTaskById(taskId);
+        const confirmed = await showConfirmModal({
+          title: 'delete_task',
+          message: task ? `Delete "${task.title}"? This action cannot be undone.` : 'Delete this task record?',
+          confirmText: 'delete_record()',
+          variant: 'danger'
+        });
+        if (confirmed) {
           await withSync(() => window.store.deleteTask(taskId));
           window.ui.showToast('task record deleted', 'info', 'x');
         }
@@ -409,7 +465,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('delete-task-btn').addEventListener('click', async () => {
       const id = document.getElementById('task-form-id').value;
-      if (!id || !confirm('Permanently delete this task record?')) return;
+      if (!id) return;
+      const task = window.store.getTaskById(id);
+      const confirmed = await showConfirmModal({
+        title: 'delete_task',
+        message: task ? `Permanently delete "${task.title}"?` : 'Permanently delete this task record?',
+        confirmText: 'delete_record()',
+        variant: 'danger'
+      });
+      if (!confirmed) return;
       await withSync(() => window.store.deleteTask(id));
       window.ui.showToast('task deleted', 'info', 'x');
       closeTaskModal();
@@ -460,24 +524,30 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Data Export Modal
-    document.getElementById('data-manager-btn').addEventListener('click', () => {
+    // Data Export Modal (guarded in case navbar button is omitted)
+    document.getElementById('data-manager-btn')?.addEventListener('click', () => {
       document.getElementById('data-modal').style.display = 'flex';
     });
-    document.getElementById('close-data-modal-btn').addEventListener('click', () => {
+    document.getElementById('close-data-modal-btn')?.addEventListener('click', () => {
       document.getElementById('data-modal').style.display = 'none';
     });
-    document.getElementById('data-modal').addEventListener('click', (e) => {
+    document.getElementById('data-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'data-modal') document.getElementById('data-modal').style.display = 'none';
     });
 
-    document.getElementById('export-json-btn').addEventListener('click', () => {
+    document.getElementById('export-json-btn')?.addEventListener('click', () => {
       window.store.exportJSON();
       window.ui.showToast('snapshot downloaded', 'info', 'v');
     });
 
-    document.getElementById('clear-completed-btn').addEventListener('click', async () => {
-      if (!confirm('Permanently delete all closed tasks?')) return;
+    document.getElementById('clear-completed-btn')?.addEventListener('click', async () => {
+      const confirmed = await showConfirmModal({
+        title: 'prune_completed',
+        message: 'Permanently remove all completed task records?',
+        confirmText: 'prune_completed()',
+        variant: 'danger'
+      });
+      if (!confirmed) return;
       await withSync(async () => {
         const n = await window.store.clearCompleted();
         window.ui.showToast(`pruned ${n} completed tasks`, 'info', 'x');
@@ -485,13 +555,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Seed Demo Data
-    document.getElementById('load-demo-btn').addEventListener('click', async () => {
-      if (!confirm('Populate workspace with sample Office and Personal task records?')) return;
+    // Seed Demo Data (optional)
+    document.getElementById('load-demo-btn')?.addEventListener('click', async () => {
+      const confirmed = await showConfirmModal({
+        title: 'seed_data',
+        message: 'Populate workspace with sample Office and Personal task records?',
+        confirmText: 'seed_data()',
+        variant: 'primary'
+      });
+      if (!confirmed) return;
       await withSync(async () => {
         await window.store.loadDemoData();
         window.ui.showToast('sample records seeded', 'info', '*');
       });
+    });
+
+    // In-App Confirmation Modal Handlers
+    document.getElementById('confirm-ok-btn')?.addEventListener('click', () => resolveConfirmModal(true));
+    document.getElementById('confirm-cancel-btn')?.addEventListener('click', () => resolveConfirmModal(false));
+    document.getElementById('close-confirm-modal-btn')?.addEventListener('click', () => resolveConfirmModal(false));
+    document.getElementById('confirm-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-modal') resolveConfirmModal(false);
     });
 
     // Theme Toggle Button
@@ -560,6 +644,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
       if (e.key === '/' && !inInput)                   { e.preventDefault(); document.getElementById('global-search').focus(); }
       if (e.key === 'Escape') {
+        const confirmModal = document.getElementById('confirm-modal');
+        if (confirmModal && confirmModal.style.display === 'flex') {
+          resolveConfirmModal(false);
+          return;
+        }
         closeTaskModal();
         document.getElementById('category-modal').style.display = 'none';
         document.getElementById('data-modal').style.display = 'none';
