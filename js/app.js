@@ -1,6 +1,7 @@
 /**
- * Planee — Main App Controller (Developer & Terminal Edition)
- * Controls user sessions, task events, filters, modals, shortcuts, and Dark/Light theme switching.
+ * Planee — Main App Controller (Botanical Minimal Planner)
+ * Controls auth lifecycle, dashboard widgets, calendar navigation,
+ * Board/List/Timeline views, modals, shortcuts, and theme persistence.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -30,9 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function getGuestUser() {
     return {
       uid: 'guest_pilot',
-      displayName: 'dev_local',
-      email: 'dev@planee.local',
-      photoURL: 'https://ui-avatars.com/api/?name=Dev&background=2ea043&color=fff'
+      displayName: 'Planner Guest',
+      email: 'guest@planee.local',
+      photoURL: 'https://ui-avatars.com/api/?name=Planee&background=52745B&color=fff',
+      isGuest: true
     };
   }
 
@@ -40,13 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
    * Login / Session Screen
    * ====================================================================== */
   function showLoginScreen() {
-    document.getElementById('login-screen').style.display  = 'flex';
-    document.getElementById('app-screen').style.display    = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display   = 'none';
   }
 
   function hideLoginScreen() {
-    document.getElementById('login-screen').style.display  = 'none';
-    document.getElementById('app-screen').style.display    = 'flex';
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display   = 'flex';
   }
 
   document.getElementById('guest-signin-btn').addEventListener('click', async () => {
@@ -59,82 +61,91 @@ document.addEventListener('DOMContentLoaded', () => {
     const errEl = document.getElementById('login-error');
 
     if (window.location.protocol === 'file:') {
-      errEl.innerHTML = '⚠️ Google OAuth cannot run under <code>file://</code>. Run <b>npm start</b> in terminal, then open <b>http://localhost:8080</b> — or click <b>./launch-guest-session.sh</b> for instant access!';
+      errEl.innerHTML = 'Google OAuth cannot run under <code>file://</code>. Run <b>npm start</b> in terminal, then open <b>http://localhost:8080</b> — or click <b>Continue as Guest</b> for instant access.';
       return;
     }
 
     btn.disabled = true;
-    btn.innerHTML = `<span>authenticating...</span>`;
+    btn.innerHTML = '<span>Signing in...</span>';
     try {
       await window.firebaseAuth.signInWithPopup(window.googleProvider);
     } catch (err) {
       btn.disabled = false;
-      btn.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="google-icon" alt="Google"> <span>Authenticate with Google</span>`;
+      btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="google-icon" alt="Google"> <span>Continue with Google</span>';
       errEl.textContent = 'Sign-in failed: ' + err.message;
     }
   });
 
   /* =========================================================================
+   * Application State
+   * ====================================================================== */
+  const nowDate = new Date();
+  const state = {
+    user: null,
+    view: 'all',
+    category: 'all',
+    status: 'all',
+    priority: 'all',
+    sort: 'dueDateAsc',
+    search: '',
+    displayMode: 'kanban',
+    modalSubtasks: [],
+    calendarYear: nowDate.getFullYear(),
+    calendarMonth: nowDate.getMonth(),
+    selectedCalendarDate: '',
+    filterWorkspaceByDate: false
+  };
+  let listenersRegistered = false;
+
+  /* =========================================================================
    * Boot Application Workspace
    * ====================================================================== */
   async function bootApp(user) {
+    state.user = user;
     hideLoginScreen();
 
     // User Avatar & Info
     const avatar = document.getElementById('user-avatar');
     const userName = document.getElementById('user-name');
     const userEmail = document.getElementById('user-email');
-    const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'developer');
-    if (avatar) avatar.src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=2ea043&color=fff`;
+    const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Planner');
+    if (avatar) avatar.src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=52745B&color=fff`;
     if (userName) userName.textContent = displayName;
-    if (userEmail) userEmail.textContent = user.email || (user.isGuest ? 'guest@planee.local' : 'developer@planee.local');
+    if (userEmail) userEmail.textContent = user.email || 'guest@planee.local';
 
     // Loading overlay
-    const overlay  = document.getElementById('loading-overlay');
+    const overlay = document.getElementById('loading-overlay');
     const mainContent = document.getElementById('main-content');
-    overlay.style.display    = 'flex';
+    overlay.style.display = 'flex';
     mainContent.style.display = 'none';
 
-    setSyncState('syncing');
     try {
       await window.store.init(user.uid);
     } catch (err) {
       overlay.innerHTML = `
-        <div style="text-align:center; color:var(--accent-red); padding:20px; font-family:var(--font-mono);">
-          <p style="font-size:14px; font-weight:700;">! ERROR: database connection failed</p>
-          <p style="margin-top:6px; color:var(--text-secondary); font-size:12px;">${err.message}</p>
-          <button onclick="window.firebaseAuth.signOut()" class="btn btn-outline btn-sm btn-mono" style="margin-top:14px;">exit_session()</button>
+        <div style="text-align:center; color:var(--accent-red); padding:24px;">
+          <p style="font-size:15px; font-weight:600;">Unable to connect to database</p>
+          <p style="margin-top:6px; color:var(--text-secondary); font-size:13px;">${window.ui.escapeHTML(err.message)}</p>
+          <button onclick="window.firebaseAuth.signOut()" class="btn btn-outline btn-sm" style="margin-top:14px;">Sign out</button>
         </div>`;
       return;
     }
 
-    setSyncState('idle');
-    overlay.style.display    = 'none';
+    overlay.style.display = 'none';
     mainContent.style.display = 'flex';
 
     // Real-time listener
     window.store.onDataChange(() => refreshView());
 
     // Initialize environment
-    document.getElementById('quick-add-date').value = window.store.getDateOffset(0);
+    const todayIso = window.store.getDateOffset(0);
+    state.selectedCalendarDate = todayIso;
+    document.getElementById('quick-add-date').value = todayIso;
+
     setupTheme();
     setupEventListeners();
-    startLiveTelemetryClock();
+    updateHeaderTitles();
     refreshView();
-  }
-
-  function startLiveTelemetryClock() {
-    function updateClock() {
-      const clockEl = document.getElementById('header-clock');
-      if (!clockEl) return;
-      const now = new Date();
-      const h = String(now.getUTCHours()).padStart(2, '0');
-      const m = String(now.getUTCMinutes()).padStart(2, '0');
-      const s = String(now.getUTCSeconds()).padStart(2, '0');
-      clockEl.textContent = `${h}:${m}:${s} UTC`;
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
   }
 
   /* =========================================================================
@@ -147,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem('planee_guest_active');
     window.store._unsubscribeTasks?.();
     window.store._unsubscribeCats?.();
-    window.store.tasks      = [];
+    window.store.tasks = [];
     window.store.categories = [];
     window.store._changeListeners = [];
     try {
@@ -159,23 +170,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* =========================================================================
-   * Application Filter State
-   * ====================================================================== */
-  const state = {
-    view: 'all', category: 'all', status: 'all',
-    priority: 'all', sort: 'dueDateAsc', search: '', displayMode: 'list',
-    modalSubtasks: []
-  };
-
-  /* =========================================================================
-   * In-App Terminal Confirmation Dialog (replaces browser confirm())
+   * In-App Confirmation Dialog (replaces browser confirm())
    * ====================================================================== */
   let activeConfirmResolve = null;
 
   function showConfirmModal({
-    title = 'confirm_action',
+    title = 'Confirm Action',
     message = 'Are you sure?',
-    confirmText = 'delete_record()',
+    confirmText = 'Delete',
     variant = 'danger'
   } = {}) {
     const modal = document.getElementById('confirm-modal');
@@ -196,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
     titleEl.textContent = title;
     msgEl.textContent = message;
     okBtn.textContent = confirmText;
-    okBtn.className = `btn btn-mono ${variant === 'primary' ? 'btn-primary' : 'btn-danger'}`;
+    okBtn.className = `btn ${variant === 'primary' ? 'btn-primary' : 'btn-danger'}`;
     modal.style.display = 'flex';
     okBtn.focus();
 
@@ -216,24 +218,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================================
-   * Storage Sync Status Indicator
+   * Sync Wrapper
    * ====================================================================== */
-  function setSyncState(s) {
-    const ind   = document.getElementById('sync-indicator');
-    const label = document.getElementById('sync-label');
-    if (!ind) return;
-    ind.className = `sync-indicator sync-${s}`;
-    label.textContent = s === 'syncing' ? 'SYNCING...' : s === 'error' ? 'ERR_OFFLINE' : 'SYNCED';
-  }
-
   async function withSync(fn) {
-    setSyncState('syncing');
     try {
       await fn();
-      setSyncState('idle');
     } catch (err) {
-      setSyncState('error');
-      window.ui.showToast('sync error: ' + err.message, 'error', '!');
+      window.ui.showToast('Sync error: ' + err.message, 'error', '!');
       console.error(err);
     }
   }
@@ -243,6 +234,11 @@ document.addEventListener('DOMContentLoaded', () => {
    * ====================================================================== */
   function refreshView() {
     const stats = window.store.getStatistics();
+    const allTasks = window.store.getTasks();
+
+    // Update Welcome Hero, Overview Stats, Sidebar, Calendar, and Schedule
+    window.ui.renderWelcomeHero(state.user, stats, allTasks);
+    window.ui.renderOverviewCards(stats, state);
     window.ui.renderProductivityWidget(stats);
     window.ui.populateCategorySelects(state.category !== 'all' ? state.category : 'office');
     window.ui.renderCategoryList(state.category, (catId) => {
@@ -251,12 +247,38 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshView();
     });
 
-    const tasks = window.store.getFilteredTasks({
-      view: state.view, category: state.category, status: state.status,
-      priority: state.priority, search: state.search, sort: state.sort
+    window.ui.renderCalendar(
+      state.calendarYear,
+      state.calendarMonth,
+      state.selectedCalendarDate,
+      allTasks,
+      (clickedIso) => handleCalendarDateClick(clickedIso)
+    );
+    window.ui.renderDailySchedule(state.selectedCalendarDate, allTasks);
+
+    // Filter Workspace Tasks (Board / List / Timeline)
+    let tasks = window.store.getFilteredTasks({
+      view: state.view,
+      category: state.category,
+      status: state.status,
+      priority: state.priority,
+      search: state.search,
+      sort: state.sort
     });
 
-    const viewList   = document.getElementById('view-list');
+    const dateChip = document.getElementById('calendar-filter-chip');
+    const dateChipLabel = document.getElementById('calendar-filter-label');
+    if (state.filterWorkspaceByDate && state.selectedCalendarDate) {
+      tasks = tasks.filter(t => t.dueDate === state.selectedCalendarDate);
+      if (dateChip && dateChipLabel) {
+        dateChip.style.display = 'inline-flex';
+        dateChipLabel.textContent = `Date: ${window.ui.formatReadableDate(state.selectedCalendarDate)}`;
+      }
+    } else if (dateChip) {
+      dateChip.style.display = 'none';
+    }
+
+    const viewList = document.getElementById('view-list');
     const viewKanban = document.getElementById('view-kanban');
     const viewAgenda = document.getElementById('view-agenda');
     const emptyState = document.getElementById('empty-state');
@@ -266,57 +288,184 @@ document.addEventListener('DOMContentLoaded', () => {
       viewList.style.display = viewKanban.style.display = viewAgenda.style.display = 'none';
     } else {
       emptyState.style.display = 'none';
-      viewList.style.display   = state.displayMode === 'list'   ? 'block' : 'none';
+      viewList.style.display = state.displayMode === 'list' ? 'block' : 'none';
       viewKanban.style.display = state.displayMode === 'kanban' ? 'block' : 'none';
       viewAgenda.style.display = state.displayMode === 'agenda' ? 'block' : 'none';
-      if      (state.displayMode === 'list')   window.ui.renderListView(tasks, state.view);
+      if (state.displayMode === 'list') window.ui.renderListView(tasks, state.view);
       else if (state.displayMode === 'kanban') window.ui.renderKanbanView(tasks);
-      else                                     window.ui.renderAgendaView(tasks);
+      else window.ui.renderAgendaView(tasks);
     }
+  }
+
+  function handleCalendarDateClick(clickedIso) {
+    // Toggle workspace date filter if clicking the already-selected date, otherwise focus date schedule + sync quick-add
+    if (state.selectedCalendarDate === clickedIso) {
+      state.filterWorkspaceByDate = !state.filterWorkspaceByDate;
+    } else {
+      state.selectedCalendarDate = clickedIso;
+      state.filterWorkspaceByDate = false;
+    }
+
+    const [y, m] = clickedIso.split('-').map(Number);
+    if (y && m) {
+      state.calendarYear = y;
+      state.calendarMonth = m - 1;
+    }
+
+    const quickDateInput = document.getElementById('quick-add-date');
+    if (quickDateInput) {
+      quickDateInput.value = clickedIso;
+      syncQuickDatePresets(clickedIso);
+    }
+
+    refreshView();
+  }
+
+  function syncQuickDatePresets(isoDate) {
+    document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+      const offset = parseInt(btn.getAttribute('data-offset'), 10) || 0;
+      btn.classList.toggle('active', window.store.getDateOffset(offset) === isoDate);
+    });
+  }
+
+  function selectPlannerView(viewName, statusFilter = 'all') {
+    state.view = viewName;
+    state.status = statusFilter;
+    state.category = 'all';
+    state.filterWorkspaceByDate = false;
+
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => {
+      i.classList.toggle('active', i.getAttribute('data-view') === viewName);
+    });
+    document.querySelectorAll('#status-filters .pill').forEach(p => {
+      p.classList.toggle('active', p.getAttribute('data-status') === statusFilter);
+    });
+    updateHeaderTitles();
+    refreshView();
   }
 
   function updateHeaderTitles() {
     const titleEl = document.getElementById('current-view-title');
-    const subEl   = document.getElementById('current-view-subtitle');
+    const subEl = document.getElementById('current-view-subtitle');
     if (!titleEl) return;
     if (state.category !== 'all') {
       const cat = window.store.getCategoryById(state.category);
       titleEl.innerHTML = `<span class="view-title-cat-icon">${window.ui.renderIcon(cat.icon)}</span> ${window.ui.escapeHTML(cat.name)}`;
-      subEl.textContent = `filter: category == "${cat.id}"`;
+      subEl.textContent = `Filtered by ${cat.name}`;
       return;
     }
     const map = {
-      all:       ['all_tasks',     'Complete listing of active and scheduled tasks'],
-      today:     ['due_today',     'Items scheduled with deadline for today'],
-      upcoming:  ['upcoming',      'Items scheduled for upcoming days/weeks'],
-      overdue:   ['overdue',       'Items past deadline requiring immediate resolution'],
-      completed: ['completed',     'Historical archive of closed task records'],
+      all:       ['All Tasks',  'Everything across your planner'],
+      today:     ['Today',      'Tasks scheduled for today'],
+      upcoming:  ['Upcoming',   'Scheduled ahead'],
+      overdue:   ['Overdue',    'Tasks past their due date'],
+      completed: ['Completed',  'Finished tasks archive'],
     };
     const [title, sub] = map[state.view] || map.all;
     titleEl.textContent = title;
-    subEl.textContent   = sub;
+    subEl.textContent = sub;
   }
 
   /* =========================================================================
    * Event Listeners Registration
    * ====================================================================== */
   function setupEventListeners() {
+    if (listenersRegistered) return;
+    listenersRegistered = true;
 
-    // Quick Add Form
+    // Quick Add Form & Date Presets
+    const quickDateInput = document.getElementById('quick-add-date');
+
+    document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const offset = parseInt(btn.getAttribute('data-offset'), 10) || 0;
+        const iso = window.store.getDateOffset(offset);
+        if (quickDateInput) quickDateInput.value = iso;
+        syncQuickDatePresets(iso);
+      });
+    });
+
+    quickDateInput?.addEventListener('change', () => {
+      syncQuickDatePresets(quickDateInput.value);
+    });
+
     document.getElementById('quick-add-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = document.getElementById('quick-add-input').value.trim();
+      const inputEl = document.getElementById('quick-add-input');
+      const title = inputEl.value.trim();
       if (!title) return;
       await withSync(async () => {
         const catId = document.getElementById('quick-add-category').value || 'office';
+        const dueDate = quickDateInput.value || window.store.getDateOffset(0);
         await window.store.addTask({
-          title, categoryId: catId,
+          title,
+          categoryId: catId,
           priority: document.getElementById('quick-add-priority').value || 'medium',
-          dueDate:  document.getElementById('quick-add-date').value || window.store.getDateOffset(0)
+          dueDate
         });
-        document.getElementById('quick-add-input').value = '';
-        window.ui.showToast(`created task in [${window.store.getCategoryById(catId).name}]`, 'info', '+');
+        inputEl.value = '';
+        state.selectedCalendarDate = dueDate;
+        window.ui.showToast(`Added to ${window.store.getCategoryById(catId).name}`, 'info', '+');
       });
+    });
+
+    // Overview Stat Cards (1-click filters)
+    document.querySelectorAll('.overview-stat-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const filter = card.getAttribute('data-stat-filter');
+        if (filter === 'all') selectPlannerView('all', 'all');
+        if (filter === 'completed') selectPlannerView('completed', 'all');
+        if (filter === 'active') selectPlannerView('all', 'active');
+        if (filter === 'overdue') selectPlannerView('overdue', 'all');
+      });
+    });
+
+    // Welcome "View today" button
+    document.getElementById('up-next-today-btn')?.addEventListener('click', () => {
+      selectPlannerView('today', 'all');
+    });
+
+    // Calendar Month Navigation
+    document.getElementById('cal-prev-btn')?.addEventListener('click', () => {
+      state.calendarMonth -= 1;
+      if (state.calendarMonth < 0) {
+        state.calendarMonth = 11;
+        state.calendarYear -= 1;
+      }
+      refreshView();
+    });
+
+    document.getElementById('cal-next-btn')?.addEventListener('click', () => {
+      state.calendarMonth += 1;
+      if (state.calendarMonth > 11) {
+        state.calendarMonth = 0;
+        state.calendarYear += 1;
+      }
+      refreshView();
+    });
+
+    document.getElementById('cal-today-btn')?.addEventListener('click', () => {
+      const today = new Date();
+      const todayIso = window.store.getDateOffset(0);
+      state.calendarYear = today.getFullYear();
+      state.calendarMonth = today.getMonth();
+      state.selectedCalendarDate = todayIso;
+      if (quickDateInput) {
+        quickDateInput.value = todayIso;
+        syncQuickDatePresets(todayIso);
+      }
+      refreshView();
+    });
+
+    // Clear calendar date filter chip
+    document.getElementById('calendar-filter-chip')?.addEventListener('click', () => {
+      state.filterWorkspaceByDate = false;
+      refreshView();
+    });
+
+    // Schedule "+ Add" button (opens modal pre-filled with selected calendar date)
+    document.getElementById('schedule-add-btn')?.addEventListener('click', () => {
+      openTaskModal(null, state.selectedCalendarDate);
     });
 
     // Global Search
@@ -339,13 +488,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sidebar Navigation
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
       item.addEventListener('click', () => {
-        document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-        state.view = item.getAttribute('data-view');
-        state.category = 'all';
-        updateHeaderTitles();
-        refreshView();
-        if (window.innerWidth <= 900) document.getElementById('app-sidebar').classList.remove('open');
+        selectPlannerView(item.getAttribute('data-view'), 'all');
+        if (window.innerWidth <= 900) {
+          document.getElementById('app-sidebar').classList.remove('open');
+          document.getElementById('sidebar-backdrop')?.classList.remove('active');
+        }
       });
     });
 
@@ -369,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshView();
     });
 
-    // View Switcher (list, board, timeline)
+    // View Switcher (Board, List, Timeline)
     document.querySelectorAll('.view-switch-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.view-switch-btn').forEach(b => {
@@ -383,21 +530,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Task Card Actions
+    // Task Card, Kanban Card, Schedule Item & Up-Next Interactions
     document.addEventListener('click', async (e) => {
-      // Toggle task complete / closed
+      // Toggle task complete (List, Timeline, Board, or Daily Schedule)
       const checkBtn = e.target.closest('.task-checkbox-btn');
       if (checkBtn) {
         e.stopPropagation();
-        const card = checkBtn.closest('.task-card');
-        const taskId = card?.getAttribute('data-task-id');
+        const container = checkBtn.closest('[data-task-id]');
+        const taskId = container?.getAttribute('data-task-id');
         if (!taskId) return;
         await withSync(async () => {
           const result = await window.store.toggleTaskComplete(taskId);
           if (result?.updated?.completed) {
-            window.ui.showToast('task marked as closed', 'info', '✓');
+            window.ui.showToast('Task completed', 'info', '✓');
           } else {
-            window.ui.showToast('task marked as open', 'info', '○');
+            window.ui.showToast('Task reopened', 'info', '○');
           }
         });
         return;
@@ -411,27 +558,37 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!taskId) return;
         const task = window.store.getTaskById(taskId);
         const confirmed = await showConfirmModal({
-          title: 'delete_task',
-          message: task ? `Delete "${task.title}"? This action cannot be undone.` : 'Delete this task record?',
-          confirmText: 'delete_record()',
+          title: 'Delete Task',
+          message: task ? `Delete "${task.title}"? This action cannot be undone.` : 'Delete this task?',
+          confirmText: 'Delete',
           variant: 'danger'
         });
         if (confirmed) {
           await withSync(() => window.store.deleteTask(taskId));
-          window.ui.showToast('task record deleted', 'info', 'x');
+          window.ui.showToast('Task deleted', 'info', '×');
         }
         return;
       }
 
-      // Open Edit Modal
-      const editBtn  = e.target.closest('.task-action-btn.btn-edit');
+      // Open Edit Modal from List card, Kanban card, Schedule item, or Up Next item
+      const editBtn = e.target.closest('.task-action-btn.btn-edit');
       const cardMain = e.target.closest('.task-main-info');
-      const kanCard  = e.target.closest('.kanban-card');
-      if (editBtn || cardMain || (kanCard && !e.target.closest('.kanban-status-select'))) {
-        const card   = editBtn ? editBtn.closest('.task-card') : (cardMain ? cardMain.closest('.task-card') : kanCard);
-        const taskId = card?.getAttribute('data-task-id');
+      const kanCard = e.target.closest('.kanban-card');
+      const schedItem = e.target.closest('.schedule-item');
+      const upNextItem = e.target.closest('.up-next-item');
+
+      if (
+        editBtn ||
+        cardMain ||
+        (kanCard && !e.target.closest('.kanban-status-select')) ||
+        schedItem ||
+        upNextItem
+      ) {
+        const targetEl = editBtn
+          ? editBtn.closest('[data-task-id]')
+          : (cardMain ? cardMain.closest('[data-task-id]') : (kanCard || schedItem || upNextItem));
+        const taskId = targetEl?.getAttribute('data-task-id');
         if (taskId) openTaskModal(taskId);
-        return;
       }
     });
 
@@ -442,7 +599,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const newStatus = e.target.value;
       await withSync(async () => {
         await window.store.updateTask(taskId, { status: newStatus });
-        window.ui.showToast(`status -> ${newStatus}`, 'info', '>');
+        const label = newStatus === 'in_progress' ? 'In Progress' : newStatus === 'completed' ? 'Completed' : 'To Do';
+        window.ui.showToast(`Moved to ${label}`, 'info', '→');
       });
     });
 
@@ -452,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('empty-clear-filter-btn').addEventListener('click', resetFilters);
 
     // Task Modal Handlers
-    document.getElementById('close-task-modal-btn').addEventListener('click',  closeTaskModal);
+    document.getElementById('close-task-modal-btn').addEventListener('click', closeTaskModal);
     document.getElementById('cancel-task-modal-btn').addEventListener('click', closeTaskModal);
     document.getElementById('task-modal').addEventListener('click', (e) => {
       if (e.target.id === 'task-modal') closeTaskModal();
@@ -468,18 +626,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!id) return;
       const task = window.store.getTaskById(id);
       const confirmed = await showConfirmModal({
-        title: 'delete_task',
-        message: task ? `Permanently delete "${task.title}"?` : 'Permanently delete this task record?',
-        confirmText: 'delete_record()',
+        title: 'Delete Task',
+        message: task ? `Permanently delete "${task.title}"?` : 'Permanently delete this task?',
+        confirmText: 'Delete',
         variant: 'danger'
       });
       if (!confirmed) return;
       await withSync(() => window.store.deleteTask(id));
-      window.ui.showToast('task deleted', 'info', 'x');
+      window.ui.showToast('Task deleted', 'info', '×');
       closeTaskModal();
     });
 
-    // Subtasks
+    // Subtasks inside Task Modal
     document.getElementById('add-subtask-btn').addEventListener('click', addSubtaskItem);
     document.getElementById('new-subtask-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); addSubtaskItem(); }
@@ -513,18 +671,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name  = document.getElementById('cat-name-input').value.trim();
+      const name = document.getElementById('cat-name-input').value.trim();
       if (!name) return;
-      const icon  = document.querySelector('#emoji-picker .emoji-btn.active')?.getAttribute('data-emoji')   || 'folder';
-      const color = document.querySelector('#color-picker .color-swatch.active')?.getAttribute('data-color') || '#58a6ff';
+      const icon = document.querySelector('#emoji-picker .emoji-btn.active')?.getAttribute('data-emoji') || 'folder';
+      const color = document.querySelector('#color-picker .color-swatch.active')?.getAttribute('data-color') || '#52745B';
       await withSync(async () => {
         const cat = await window.store.addCategory(name, icon, color);
         document.getElementById('category-modal').style.display = 'none';
-        window.ui.showToast(`category [${cat.name}] created`, 'info', '+');
+        window.ui.showToast(`Notebook "${cat.name}" created`, 'info', '+');
       });
     });
 
-    // Data Export Modal (guarded in case navbar button is omitted)
+    // Data Export / Summary Modal
     document.getElementById('data-manager-btn')?.addEventListener('click', () => {
       document.getElementById('data-modal').style.display = 'flex';
     });
@@ -537,36 +695,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('export-json-btn')?.addEventListener('click', () => {
       window.store.exportJSON();
-      window.ui.showToast('snapshot downloaded', 'info', 'v');
+      window.ui.showToast('Summary exported as JSON', 'info', '↓');
     });
 
     document.getElementById('clear-completed-btn')?.addEventListener('click', async () => {
       const confirmed = await showConfirmModal({
-        title: 'prune_completed',
-        message: 'Permanently remove all completed task records?',
-        confirmText: 'prune_completed()',
+        title: 'Clear Completed',
+        message: 'Permanently remove all completed tasks?',
+        confirmText: 'Clear Completed',
         variant: 'danger'
       });
       if (!confirmed) return;
       await withSync(async () => {
         const n = await window.store.clearCompleted();
-        window.ui.showToast(`pruned ${n} completed tasks`, 'info', 'x');
+        window.ui.showToast(`Cleared ${n} completed tasks`, 'info', '✓');
         document.getElementById('data-modal').style.display = 'none';
-      });
-    });
-
-    // Seed Demo Data (optional)
-    document.getElementById('load-demo-btn')?.addEventListener('click', async () => {
-      const confirmed = await showConfirmModal({
-        title: 'seed_data',
-        message: 'Populate workspace with sample Office and Personal task records?',
-        confirmText: 'seed_data()',
-        variant: 'primary'
-      });
-      if (!confirmed) return;
-      await withSync(async () => {
-        await window.store.loadDemoData();
-        window.ui.showToast('sample records seeded', 'info', '*');
       });
     });
 
@@ -592,12 +735,10 @@ document.addEventListener('DOMContentLoaded', () => {
         userAvatarBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       });
 
-      // Prevent clicks inside the dropdown from closing it prematurely
       userDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
       });
 
-      // Close dropdown when clicking anywhere outside
       document.addEventListener('click', () => {
         userDropdown.classList.remove('open');
         userAvatarBtn.classList.remove('active');
@@ -630,9 +771,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Close mobile drawer when clicking a navigation link or category
       sidebar.addEventListener('click', (e) => {
-        if (window.innerWidth <= 900 && (e.target.closest('.nav-item') || e.target.closest('.category-item'))) {
+        if (window.innerWidth <= 900 && (e.target.closest('.nav-item') || e.target.closest('.cat-item'))) {
           sidebar.classList.remove('open');
           if (sidebarBackdrop) sidebarBackdrop.classList.remove('active');
         }
@@ -642,7 +782,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-      if (e.key === '/' && !inInput)                   { e.preventDefault(); document.getElementById('global-search').focus(); }
+      if (e.key === '/' && !inInput) { e.preventDefault(); document.getElementById('global-search').focus(); }
       if (e.key === 'Escape') {
         const confirmModal = document.getElementById('confirm-modal');
         if (confirmModal && confirmModal.style.display === 'flex') {
@@ -708,34 +848,34 @@ document.addEventListener('DOMContentLoaded', () => {
   /* =========================================================================
    * Task Modal Form Handlers
    * ====================================================================== */
-  function openTaskModal(taskId) {
+  function openTaskModal(taskId, defaultDueDate = null) {
     window.ui.populateCategorySelects(state.category !== 'all' ? state.category : 'office');
     const delBtn = document.getElementById('delete-task-btn');
 
     if (taskId) {
       const task = window.store.getTaskById(taskId);
       if (!task) return;
-      document.getElementById('modal-task-title').textContent          = `task_details: #${task.id.slice(-6)}`;
-      document.getElementById('task-form-id').value                    = task.id;
-      document.getElementById('task-form-title').value                 = task.title;
-      document.getElementById('task-form-category').value              = task.categoryId;
-      document.getElementById('task-form-priority').value              = task.priority;
-      document.getElementById('task-form-due-date').value              = task.dueDate || window.store.getDateOffset(0);
-      document.getElementById('task-form-due-time').value              = task.dueTime || '';
-      document.getElementById('task-form-description').value           = task.description || '';
-      document.getElementById('task-form-tags').value                  = (task.tags || []).join(', ');
+      document.getElementById('modal-task-title').textContent = 'Task Details';
+      document.getElementById('task-form-id').value = task.id;
+      document.getElementById('task-form-title').value = task.title;
+      document.getElementById('task-form-category').value = task.categoryId;
+      document.getElementById('task-form-priority').value = task.priority;
+      document.getElementById('task-form-due-date').value = task.dueDate || window.store.getDateOffset(0);
+      document.getElementById('task-form-due-time').value = task.dueTime || '';
+      document.getElementById('task-form-description').value = task.description || '';
+      document.getElementById('task-form-tags').value = (task.tags || []).join(', ');
       state.modalSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
       delBtn.style.display = 'inline-flex';
     } else {
-      document.getElementById('modal-task-title').textContent          = 'new_task';
-      document.getElementById('task-form-id').value                    = '';
-      document.getElementById('task-form-title').value                 = '';
-      document.getElementById('task-form-category').value              = state.category !== 'all' ? state.category : 'office';
-      document.getElementById('task-form-priority').value              = 'medium';
-      document.getElementById('task-form-due-date').value              = window.store.getDateOffset(0);
-      document.getElementById('task-form-due-time').value              = '';
-      document.getElementById('task-form-description').value           = '';
-      document.getElementById('task-form-tags').value                  = '';
+      document.getElementById('modal-task-title').textContent = 'New Task';
+      document.getElementById('task-form-id').value = '';
+      document.getElementById('task-form-title').value = '';
+      document.getElementById('task-form-category').value = state.category !== 'all' ? state.category : 'office';
+      document.getElementById('task-form-priority').value = 'medium';
+      document.getElementById('task-form-due-date').value = defaultDueDate || state.selectedCalendarDate || window.store.getDateOffset(0);
+      document.getElementById('task-form-due-time').value = '';
+      document.getElementById('task-form-description').value = '';
+      document.getElementById('task-form-tags').value = '';
       state.modalSubtasks = [];
       delBtn.style.display = 'none';
     }
@@ -750,14 +890,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function saveTaskModal() {
-    const id          = document.getElementById('task-form-id').value;
-    const title       = document.getElementById('task-form-title').value.trim();
-    const categoryId  = document.getElementById('task-form-category').value;
-    const priority    = document.getElementById('task-form-priority').value;
-    const dueDate     = document.getElementById('task-form-due-date').value;
-    const dueTime     = document.getElementById('task-form-due-time').value;
+    const id = document.getElementById('task-form-id').value;
+    const title = document.getElementById('task-form-title').value.trim();
+    const categoryId = document.getElementById('task-form-category').value;
+    const priority = document.getElementById('task-form-priority').value;
+    const dueDate = document.getElementById('task-form-due-date').value;
+    const dueTime = document.getElementById('task-form-due-time').value;
     const description = document.getElementById('task-form-description').value.trim();
-    const tags        = document.getElementById('task-form-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+    const tags = document.getElementById('task-form-tags').value.split(',').map(t => t.trim()).filter(Boolean);
     if (!title) return;
 
     const saveBtn = document.getElementById('save-task-btn');
@@ -765,10 +905,10 @@ document.addEventListener('DOMContentLoaded', () => {
     await withSync(async () => {
       if (id) {
         await window.store.updateTask(id, { title, categoryId, priority, dueDate, dueTime, description, subtasks: state.modalSubtasks, tags });
-        window.ui.showToast('task updated', 'info', '✓');
+        window.ui.showToast('Task updated', 'info', '✓');
       } else {
         await window.store.addTask({ title, categoryId, priority, dueDate, dueTime, description, subtasks: state.modalSubtasks, tags });
-        window.ui.showToast('new task created', 'info', '+');
+        window.ui.showToast('Task created', 'info', '+');
       }
     });
     saveBtn.disabled = false;
@@ -779,7 +919,12 @@ document.addEventListener('DOMContentLoaded', () => {
    * Reset Filters
    * ====================================================================== */
   function resetFilters() {
-    state.view = 'all'; state.category = 'all'; state.status = 'all'; state.priority = 'all'; state.search = '';
+    state.view = 'all';
+    state.category = 'all';
+    state.status = 'all';
+    state.priority = 'all';
+    state.search = '';
+    state.filterWorkspaceByDate = false;
     document.getElementById('global-search').value = '';
     document.getElementById('clear-search-btn').style.display = 'none';
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.toggle('active', i.getAttribute('data-view') === 'all'));
@@ -790,15 +935,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================================
-   * Developer Theme Controller (Dark & Light Mode)
+   * Botanical Theme Controller (Light & Dark + System Preference)
    * ====================================================================== */
   function setupTheme() {
-    const saved = localStorage.getItem('planee_theme') || 'dark';
-    applyTheme(saved);
+    const saved = localStorage.getItem('planee_theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem('planee_theme')) {
+          applyTheme(e.matches ? 'dark' : 'light');
+        }
+      });
+    }
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
     const next = current === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     localStorage.setItem('planee_theme', next);
@@ -811,10 +965,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (icon && text) {
       if (theme === 'dark') {
         icon.innerHTML = window.ui.renderIcon('sun');
-        text.textContent = 'LIGHT';
+        text.textContent = 'Light';
       } else {
         icon.innerHTML = window.ui.renderIcon('moon');
-        text.textContent = 'DARK';
+        text.textContent = 'Dark';
       }
     }
   }

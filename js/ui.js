@@ -1,7 +1,7 @@
 /**
- * Planee — UI Rendering & View Engine (Developer / Terminal Edition)
- * Manages DOM updates, task cards, kanban pipeline, timeline agenda,
- * category lists, and developer notifications.
+ * Planee — UI Rendering & View Engine (Botanical Minimal Edition)
+ * Manages DOM updates, welcome hero, calendar widget, daily schedule,
+ * overview stats, task cards, Board (Kanban), List, Timeline, and toasts.
  */
 
 class PlaneeUI {
@@ -9,7 +9,7 @@ class PlaneeUI {
     this.toastContainer = document.getElementById('toast-container');
   }
 
-  // Helper: Render crisp monochrome outline SVG icons (white in dark mode, black in light mode)
+  // Render crisp monochrome outline SVG icons (adapts via --icon-color)
   renderIcon(iconKey) {
     const keyMap = {
       '💼': 'briefcase',
@@ -32,28 +32,49 @@ class PlaneeUI {
 
     const svgs = {
       briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
-      home:      '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-      book:      '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-      wrench:    '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-      cart:      '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-      folder:    '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-      rocket:    '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
-      target:    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-      bulb:      '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
-      terminal:  '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
-      activity:  '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
-      pin:       '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-      sun:       '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
-      moon:      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+      home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+      folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
+      target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      bulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+      terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+      activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+      pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/>',
+      chevronRight: '<polyline points="9 18 15 12 9 6"/>'
     };
 
     const inner = svgs[resolved] || svgs.folder;
     return `<svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
   }
 
-  // Helper: Format Date for Terminal Display
+  // Format 24h HH:MM string into clean readable 12h time
+  formatTime12h(timeStr) {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    const h = parseInt(hStr, 10);
+    if (Number.isNaN(h)) return timeStr;
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 || 12;
+    return `${hour12}:${mStr || '00'} ${suffix}`;
+  }
+
+  formatReadableDate(isoDate) {
+    if (!isoDate) return '';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    if (!y || !m || !d) return isoDate;
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  // Helper: Format Due Date Badge
   formatDueDateBadge(dueDate, dueTime) {
-    if (!dueDate) return { text: 'due: unassigned', className: 'no-date', isOverdue: false };
+    if (!dueDate) return { text: 'No due date', className: 'no-date', isOverdue: false };
 
     const todayStr = window.store.getDateOffset(0);
     const tomorrowStr = window.store.getDateOffset(1);
@@ -64,28 +85,28 @@ class PlaneeUI {
     let isOverdue = false;
 
     if (dueDate === todayStr) {
-      label = 'due: today';
+      label = 'Today';
       className = 'today';
     } else if (dueDate === tomorrowStr) {
-      label = 'due: tomorrow';
+      label = 'Tomorrow';
       className = 'upcoming';
     } else if (dueDate === yesterdayStr) {
-      label = 'overdue: -1d';
+      label = 'Overdue · 1d';
       className = 'overdue';
       isOverdue = true;
     } else if (dueDate < todayStr) {
       const diffMs = new Date(todayStr).getTime() - new Date(dueDate).getTime();
       const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-      label = `overdue: -${diffDays}d`;
+      label = `Overdue · ${diffDays}d`;
       className = 'overdue';
       isOverdue = true;
     } else {
-      label = `due: ${dueDate}`;
+      label = this.formatReadableDate(dueDate);
       className = 'upcoming';
     }
 
     if (dueTime) {
-      label += ` @ ${dueTime}`;
+      label += ` · ${this.formatTime12h(dueTime)}`;
     }
 
     return { text: label, className, isOverdue };
@@ -93,12 +114,266 @@ class PlaneeUI {
 
   formatPriority(priority) {
     switch (priority) {
-      case 'urgent': return { label: '!CRIT', class: 'urgent' };
-      case 'high':   return { label: '!HIGH', class: 'high' };
-      case 'medium': return { label: '!MED',  class: 'medium' };
+      case 'urgent': return { label: 'Urgent', class: 'urgent' };
+      case 'high': return { label: 'High', class: 'high' };
+      case 'medium': return { label: 'Medium', class: 'medium' };
       case 'low':
-      default:       return { label: '!LOW',  class: 'low' };
+      default: return { label: 'Low', class: 'low' };
     }
+  }
+
+  // --- Render Welcome Hero Banner ---
+  renderWelcomeHero(user, stats, tasks) {
+    const greetingEl = document.getElementById('welcome-greeting');
+    const dateEl = document.getElementById('welcome-date-label');
+    const msgEl = document.getElementById('welcome-message');
+    const ringEl = document.getElementById('hero-progress-ring');
+    const ringTextEl = document.getElementById('hero-progress-text');
+    const upNextEl = document.getElementById('up-next-list');
+
+    const now = new Date();
+    const hr = now.getHours();
+    const partOfDay = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    const rawName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+    const firstName = rawName && rawName !== 'dev_local' ? rawName.split(' ')[0] : '';
+
+    if (greetingEl) {
+      greetingEl.textContent = firstName ? `${partOfDay}, ${firstName}` : partOfDay;
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+
+    const todayStr = window.store.getDateOffset(0);
+    const todayAll = tasks.filter(t => t.dueDate === todayStr);
+    const todayDone = todayAll.filter(t => t.completed).length;
+    const todayOpen = todayAll.length - todayDone;
+    const dailyPct = todayAll.length > 0 ? Math.round((todayDone / todayAll.length) * 100) : stats.rate;
+
+    if (msgEl) {
+      if (todayOpen > 0) {
+        msgEl.textContent = `You have ${todayOpen} ${todayOpen === 1 ? 'task' : 'tasks'} remaining today${stats.overdue > 0 ? ` and ${stats.overdue} overdue` : ''}.`;
+      } else if (todayAll.length > 0) {
+        msgEl.textContent = `All ${todayAll.length} tasks scheduled for today are complete.`;
+      } else if (stats.active > 0) {
+        msgEl.textContent = `No tasks due today — ${stats.active} active ${stats.active === 1 ? 'task' : 'tasks'} across your planner.`;
+      } else {
+        msgEl.textContent = 'Your schedule is open. Add a task below to start your day.';
+      }
+    }
+
+    if (ringEl && ringTextEl) {
+      const circumference = 94.25; // 2 * pi * 15
+      const offset = circumference - (Math.min(100, Math.max(0, dailyPct)) / 100) * circumference;
+      ringEl.style.strokeDashoffset = String(offset);
+      ringTextEl.textContent = todayAll.length > 0 ? `${dailyPct}% today` : `${stats.rate}% overall`;
+    }
+
+    // Up Next: Next 2 upcoming/today incomplete tasks ordered by dueDate + dueTime
+    if (upNextEl) {
+      const upNext = tasks
+        .filter(t => !t.completed && (!t.dueDate || t.dueDate >= todayStr))
+        .sort((a, b) => {
+          const da = `${a.dueDate || '9999-12-31'} ${a.dueTime || '23:59'}`;
+          const db = `${b.dueDate || '9999-12-31'} ${b.dueTime || '23:59'}`;
+          return da.localeCompare(db);
+        })
+        .slice(0, 2);
+
+      if (upNext.length === 0) {
+        upNextEl.innerHTML = `
+          <div class="up-next-empty">
+            <span>Nothing queued ahead</span>
+          </div>
+        `;
+      } else {
+        upNextEl.innerHTML = upNext.map(t => {
+          const cat = window.store.getCategoryById(t.categoryId);
+          const timeText = t.dueTime ? this.formatTime12h(t.dueTime) : (t.dueDate === todayStr ? 'Today' : this.formatReadableDate(t.dueDate));
+          return `
+            <button type="button" class="up-next-item" data-task-id="${t.id}">
+              <span class="up-next-bar" style="background:${cat.color || 'var(--primary)'};"></span>
+              <span class="up-next-meta">
+                <span class="up-next-item-title">${this.escapeHTML(t.title)}</span>
+                <span class="up-next-item-time">${this.escapeHTML(timeText)} · ${this.escapeHTML(cat.name)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  // --- Render 4 Compact Overview Stat Cards ---
+  renderOverviewCards(stats, activeState) {
+    const totalEl = document.getElementById('stat-card-total');
+    const compEl = document.getElementById('stat-card-completed');
+    const pendEl = document.getElementById('stat-card-pending');
+    const overEl = document.getElementById('stat-card-overdue');
+
+    if (totalEl) totalEl.textContent = stats.total;
+    if (compEl) compEl.textContent = stats.completed;
+    if (pendEl) pendEl.textContent = stats.active;
+    if (overEl) overEl.textContent = stats.overdue;
+
+    document.querySelectorAll('.overview-stat-card').forEach(card => {
+      const f = card.getAttribute('data-stat-filter');
+      let active = false;
+      if (f === 'all') active = activeState.view === 'all' && activeState.status === 'all';
+      if (f === 'completed') active = activeState.view === 'completed' || (activeState.view === 'all' && activeState.status === 'completed');
+      if (f === 'active') active = activeState.view === 'all' && activeState.status === 'active';
+      if (f === 'overdue') active = activeState.view === 'overdue';
+      card.classList.toggle('is-active', active);
+    });
+  }
+
+  // --- Render Interactive Monthly Calendar ---
+  renderCalendar(year, month, selectedDate, tasks, onSelectDate) {
+    const gridEl = document.getElementById('calendar-days-grid');
+    const monthEl = document.getElementById('cal-month-label');
+    const yearEl = document.getElementById('cal-year-label');
+    if (!gridEl) return;
+
+    const monthDate = new Date(year, month, 1);
+    if (monthEl) monthEl.textContent = monthDate.toLocaleDateString(undefined, { month: 'long' });
+    if (yearEl) yearEl.textContent = String(year);
+
+    const todayStr = window.store.getDateOffset(0);
+
+    // Group tasks by dueDate for subtle calendar dots
+    const dayTaskMap = {};
+    tasks.forEach(t => {
+      if (!t.dueDate) return;
+      if (!dayTaskMap[t.dueDate]) dayTaskMap[t.dueDate] = [];
+      dayTaskMap[t.dueDate].push(t);
+    });
+
+    // Monday-first grid offset (0 = Mon ... 6 = Sun)
+    const firstDayJs = monthDate.getDay();
+    const startOffset = (firstDayJs + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const cells = [];
+
+    // Trailing days from previous month
+    for (let i = startOffset - 1; i >= 0; i--) {
+      const d = daysInPrevMonth - i;
+      const prevDate = new Date(year, month - 1, d);
+      const iso = this._toISO(prevDate);
+      cells.push({ day: d, iso, isOutside: true });
+    }
+
+    // Days in current month
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = this._toISO(new Date(year, month, d));
+      cells.push({ day: d, iso, isOutside: false });
+    }
+
+    // Fill remainder to complete 6 rows (42 cells) or 5 rows (35 cells)
+    const totalNeeded = cells.length <= 35 ? 35 : 42;
+    let nextDay = 1;
+    while (cells.length < totalNeeded) {
+      const iso = this._toISO(new Date(year, month + 1, nextDay));
+      cells.push({ day: nextDay, iso, isOutside: true });
+      nextDay++;
+    }
+
+    gridEl.innerHTML = cells.map(cell => {
+      const isToday = cell.iso === todayStr;
+      const isSelected = cell.iso === selectedDate;
+      const dayTasks = dayTaskMap[cell.iso] || [];
+      const dots = dayTasks.slice(0, 3).map(t => {
+        if (t.completed) return '<span class="cal-dot cal-dot-done"></span>';
+        if (cell.iso < todayStr) return '<span class="cal-dot cal-dot-overdue"></span>';
+        return '<span class="cal-dot cal-dot-open"></span>';
+      }).join('');
+
+      return `
+        <button
+          type="button"
+          class="cal-day-cell ${cell.isOutside ? 'is-outside' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}"
+          data-cal-date="${cell.iso}"
+          aria-label="${cell.iso}${dayTasks.length ? `, ${dayTasks.length} tasks` : ''}"
+          aria-pressed="${isSelected ? 'true' : 'false'}"
+        >
+          <span class="cal-day-num">${cell.day}</span>
+          <span class="cal-dots-row">${dots}</span>
+        </button>
+      `;
+    }).join('');
+
+    gridEl.querySelectorAll('.cal-day-cell').forEach(btn => {
+      btn.addEventListener('click', () => {
+        onSelectDate(btn.getAttribute('data-cal-date'));
+      });
+    });
+  }
+
+  _toISO(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // --- Render Daily Schedule Card for Selected Calendar Date ---
+  renderDailySchedule(selectedDate, tasks) {
+    const headingEl = document.getElementById('schedule-date-heading');
+    const countEl = document.getElementById('schedule-count-badge');
+    const listEl = document.getElementById('daily-schedule-list');
+    if (!listEl) return;
+
+    const todayStr = window.store.getDateOffset(0);
+    const tomorrowStr = window.store.getDateOffset(1);
+
+    if (headingEl) {
+      if (selectedDate === todayStr) headingEl.textContent = "Today's Schedule";
+      else if (selectedDate === tomorrowStr) headingEl.textContent = "Tomorrow's Schedule";
+      else headingEl.textContent = `${this.formatReadableDate(selectedDate)}`;
+    }
+
+    const dayTasks = tasks
+      .filter(t => t.dueDate === selectedDate)
+      .sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return (a.dueTime || '23:59').localeCompare(b.dueTime || '23:59');
+      });
+
+    if (countEl) {
+      countEl.textContent = `${dayTasks.length} ${dayTasks.length === 1 ? 'task' : 'tasks'}`;
+    }
+
+    if (dayTasks.length === 0) {
+      listEl.innerHTML = `
+        <div class="schedule-empty">
+          <p>No tasks scheduled for ${selectedDate === todayStr ? 'today' : this.formatReadableDate(selectedDate)}.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = dayTasks.map(t => {
+      const cat = window.store.getCategoryById(t.categoryId);
+      const isOverdue = !t.completed && t.dueDate < todayStr;
+      const timeLabel = t.dueTime ? this.formatTime12h(t.dueTime) : 'Anytime';
+      return `
+        <div class="schedule-item ${t.completed ? 'is-completed' : ''} ${isOverdue ? 'is-overdue' : ''}" data-task-id="${t.id}">
+          <button type="button" class="schedule-check-btn task-checkbox-btn" title="${t.completed ? 'Mark open' : 'Mark completed'}" aria-label="Toggle completion">
+            <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="schedule-item-body">
+            <div class="schedule-item-title">${this.escapeHTML(t.title)}</div>
+            <div class="schedule-item-meta">
+              <span class="cat-dot" style="background:${cat.color || 'var(--primary)'};"></span>
+              <span>${this.escapeHTML(cat.name)}</span>
+              ${isOverdue ? '<span class="schedule-overdue-tag">Overdue</span>' : ''}
+            </div>
+          </div>
+          <span class="schedule-item-time">${this.escapeHTML(timeLabel)}</span>
+        </div>
+      `;
+    }).join('');
   }
 
   // --- Render Categories in Sidebar ---
@@ -116,6 +391,7 @@ class PlaneeUI {
         <button class="cat-item ${isActive ? 'active' : ''}" data-cat-id="${cat.id}" style="--cat-accent: ${cat.color}">
           <span class="cat-icon-badge">${this.renderIcon(cat.icon)}</span>
           <span class="cat-name">${this.escapeHTML(cat.name)}</span>
+          <span class="cat-dot-mini" style="background:${cat.color};"></span>
           <span class="cat-count">${count}</span>
         </button>
       `;
@@ -148,7 +424,7 @@ class PlaneeUI {
     });
   }
 
-  // --- Render Developer Task Card ---
+  // --- Render Task Card (List & Timeline) ---
   createTaskCardHTML(task) {
     const category = window.store.getCategoryById(task.categoryId);
     const dateBadge = this.formatDueDateBadge(task.dueDate, task.dueTime);
@@ -160,53 +436,45 @@ class PlaneeUI {
 
     return `
       <div class="task-card ${task.completed ? 'is-completed' : ''} ${isOverdue ? 'is-overdue' : ''} priority-${task.priority}" data-task-id="${task.id}">
-        <!-- Checkbox -->
         <div class="task-checkbox-container">
-          <button class="task-checkbox-btn" title="${task.completed ? 'Mark Open' : 'Mark Closed'}" aria-label="Toggle task status">
+          <button type="button" class="task-checkbox-btn" title="${task.completed ? 'Mark Open' : 'Mark Completed'}" aria-label="Toggle task status">
             <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
           </button>
         </div>
 
-        <!-- Task Info -->
         <div class="task-main-info" title="Click to view details and edit">
           <div class="task-title-line">
-            <span class="task-hash-id">#${this.escapeHTML(String(task.id).slice(-4).toUpperCase())}</span>
             <span class="task-title">${this.escapeHTML(task.title)}</span>
             <span class="priority-tag ${pri.class}">${pri.label}</span>
           </div>
 
           <div class="task-meta-line">
-            <!-- Category Tag -->
-            <span class="category-pill" style="--cat-bg: ${this.hexToRgba(category.color, 0.12)}; --cat-color: ${category.color}">
-              <span class="category-pill-icon">${this.renderIcon(category.icon)}</span>
+            <span class="category-pill">
+              <span class="cat-dot" style="background:${category.color || 'var(--primary)'};"></span>
               <span>${this.escapeHTML(category.name)}</span>
             </span>
 
-            <!-- Due Date Badge -->
             <span class="due-badge ${dateBadge.className}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/></svg>
               <span>${dateBadge.text}</span>
             </span>
 
-            <!-- Subtasks Count if any -->
             ${totalSubtasks > 0 ? `
-              <span class="subtask-badge" title="${completedSubtasks} of ${totalSubtasks} subtasks completed">
+              <span class="subtask-badge" title="${completedSubtasks} of ${totalSubtasks} checklist items completed">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                <span>[${completedSubtasks}/${totalSubtasks}]</span>
+                <span>${completedSubtasks}/${totalSubtasks}</span>
               </span>
             ` : ''}
 
-            <!-- Tags -->
-            ${(task.tags || []).map(t => `<span class="nav-count">#${this.escapeHTML(t)}</span>`).join('')}
+            ${(task.tags || []).map(t => `<span class="tag-chip">#${this.escapeHTML(t)}</span>`).join('')}
           </div>
         </div>
 
-        <!-- Action Buttons -->
         <div class="task-actions">
-          <button class="task-action-btn btn-edit" title="Edit Task" aria-label="Edit task">
+          <button type="button" class="task-action-btn btn-edit" title="Edit Task" aria-label="Edit task">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button class="task-action-btn btn-delete" title="Delete Task" aria-label="Delete task">
+          <button type="button" class="task-action-btn btn-delete" title="Delete Task" aria-label="Delete task">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -246,7 +514,7 @@ class PlaneeUI {
       html += `
         <div class="task-group">
           <div class="task-group-header">
-            <span class="task-group-title text-danger">! overdue_records</span>
+            <span class="task-group-title text-danger">Overdue</span>
             <span class="task-group-badge badge-red">${overdueTasks.length}</span>
           </div>
           <div class="task-list">
@@ -260,7 +528,7 @@ class PlaneeUI {
       html += `
         <div class="task-group">
           <div class="task-group-header">
-            <span class="task-group-title text-amber">* due_today</span>
+            <span class="task-group-title text-amber">Today</span>
             <span class="task-group-badge badge-amber">${todayTasks.length}</span>
           </div>
           <div class="task-list">
@@ -274,7 +542,7 @@ class PlaneeUI {
       html += `
         <div class="task-group">
           <div class="task-group-header">
-            <span class="task-group-title">&gt; upcoming_schedule</span>
+            <span class="task-group-title">Upcoming</span>
             <span class="task-group-badge">${upcomingTasks.length}</span>
           </div>
           <div class="task-list">
@@ -288,7 +556,7 @@ class PlaneeUI {
       html += `
         <div class="task-group">
           <div class="task-group-header">
-            <span class="task-group-title text-green"># closed_records</span>
+            <span class="task-group-title text-sage">Completed</span>
             <span class="task-group-badge">${completedTasks.length}</span>
           </div>
           <div class="task-list">
@@ -321,24 +589,39 @@ class PlaneeUI {
       const cat = window.store.getCategoryById(t.categoryId);
       const dateBadge = this.formatDueDateBadge(t.dueDate, t.dueTime);
       const pri = this.formatPriority(t.priority);
+      const subtasks = t.subtasks || [];
+      const doneSub = subtasks.filter(s => s.completed).length;
+
       return `
-        <div class="kanban-card priority-${t.priority}" data-task-id="${t.id}">
+        <div class="kanban-card ${t.completed ? 'is-completed' : ''} priority-${t.priority}" data-task-id="${t.id}">
           <div class="kanban-card-top">
-            <span class="category-pill" style="--cat-bg: ${this.hexToRgba(cat.color, 0.12)}; --cat-color: ${cat.color}">
-              <span class="category-pill-icon">${this.renderIcon(cat.icon)}</span>
+            <span class="category-pill">
+              <span class="cat-dot" style="background:${cat.color || 'var(--primary)'};"></span>
               <span>${this.escapeHTML(cat.name)}</span>
             </span>
             <span class="priority-tag ${pri.class}">${pri.label}</span>
           </div>
-          <div class="kanban-card-title">${this.escapeHTML(t.title)}</div>
+
+          <div class="kanban-card-title-row">
+            <button type="button" class="task-checkbox-btn kanban-check-btn" title="${t.completed ? 'Mark Open' : 'Mark Completed'}" aria-label="Toggle task status">
+              <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="kanban-card-title">${this.escapeHTML(t.title)}</div>
+          </div>
+
+          ${t.description ? `<p class="kanban-card-desc">${this.escapeHTML(t.description)}</p>` : ''}
+
           <div class="kanban-card-footer">
-            <span class="due-badge ${dateBadge.className}">
-              ${dateBadge.text}
-            </span>
+            <div class="kanban-meta-left">
+              <span class="due-badge ${dateBadge.className}">
+                ${dateBadge.text}
+              </span>
+              ${subtasks.length > 0 ? `<span class="subtask-badge">${doneSub}/${subtasks.length}</span>` : ''}
+            </div>
             <select class="kanban-status-select" data-task-id="${t.id}" title="Move status">
-              <option value="todo" ${(!t.completed && (t.status === 'todo' || !t.status)) ? 'selected' : ''}>to_do</option>
-              <option value="in_progress" ${(!t.completed && t.status === 'in_progress') ? 'selected' : ''}>in_progress</option>
-              <option value="completed" ${t.completed ? 'selected' : ''}>completed</option>
+              <option value="todo" ${(!t.completed && (t.status === 'todo' || !t.status)) ? 'selected' : ''}>To Do</option>
+              <option value="in_progress" ${(!t.completed && t.status === 'in_progress') ? 'selected' : ''}>In Progress</option>
+              <option value="completed" ${t.completed ? 'selected' : ''}>Completed</option>
             </select>
           </div>
         </div>
@@ -374,23 +657,21 @@ class PlaneeUI {
 
     let html = '';
     sortedDates.forEach(date => {
-      let dateTitle = date;
+      let dateTitle = this.formatReadableDate(date);
       let badgeStyle = '';
       if (date === todayStr) {
-        dateTitle = `* today (${date})`;
+        dateTitle = `Today · ${this.formatReadableDate(date)}`;
         badgeStyle = 'badge-amber';
       } else if (date < todayStr && date !== 'Unassigned') {
-        dateTitle = `! overdue (${date})`;
+        dateTitle = `Overdue · ${this.formatReadableDate(date)}`;
         badgeStyle = 'badge-red';
-      } else if (date !== 'Unassigned') {
-        dateTitle = `> ${date}`;
       }
 
       html += `
         <div class="agenda-day-block">
           <div class="agenda-day-header">
             <h3 class="agenda-day-title">${dateTitle}</h3>
-            <span class="nav-count ${badgeStyle}">${dateGroups[date].length} items</span>
+            <span class="nav-count ${badgeStyle}">${dateGroups[date].length} ${dateGroups[date].length === 1 ? 'task' : 'tasks'}</span>
           </div>
           <div class="task-list">
             ${dateGroups[date].map(t => this.createTaskCardHTML(t)).join('')}
@@ -402,7 +683,7 @@ class PlaneeUI {
     container.innerHTML = html;
   }
 
-  // --- Render Productivity Summary Widget ---
+  // --- Render Sidebar Completion Progress Widget ---
   renderProductivityWidget(stats) {
     const fill = document.getElementById('widget-progress-fill');
     const pct = document.getElementById('widget-progress-pct');
@@ -416,7 +697,6 @@ class PlaneeUI {
     if (pending) pending.textContent = stats.active;
     if (overdue) overdue.textContent = stats.overdue;
 
-    // Sidebar badge counters
     const countAll = document.getElementById('count-all');
     const countToday = document.getElementById('count-today');
     const countUpcoming = document.getElementById('count-upcoming');
@@ -428,32 +708,16 @@ class PlaneeUI {
     if (countUpcoming) countUpcoming.textContent = stats.upcoming;
     if (countOverdue) countOverdue.textContent = stats.overdue;
     if (countCompleted) countCompleted.textContent = stats.completed;
-
-    // Terminal Telemetry Grid
-    const telTotal = document.getElementById('telemetry-total');
-    const telActive = document.getElementById('telemetry-active');
-    const telToday = document.getElementById('telemetry-today');
-    const telRate = document.getElementById('telemetry-rate');
-    const telAscii = document.getElementById('telemetry-ascii-rate');
-
-    if (telTotal) telTotal.textContent = stats.total;
-    if (telActive) telActive.textContent = stats.active;
-    if (telToday) telToday.textContent = stats.dueToday;
-    if (telRate) telRate.textContent = `${stats.rate}%`;
-    if (telAscii) {
-      const filled = Math.min(10, Math.max(0, Math.round(stats.rate / 10)));
-      telAscii.textContent = `[${'▓'.repeat(filled)}${'░'.repeat(10 - filled)}]`;
-    }
   }
 
   // --- Toast Notifications ---
-  showToast(message, type = 'info', icon = '>') {
+  showToast(message, type = 'info', icon = '✓') {
     if (!this.toastContainer) return;
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     toast.innerHTML = `
-      <span class="toast-icon mono-font">${icon}</span>
+      <span class="toast-icon">${icon}</span>
       <span class="toast-message">${this.escapeHTML(message)}</span>
     `;
 
@@ -461,14 +725,14 @@ class PlaneeUI {
 
     setTimeout(() => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateY(6px)';
+      toast.style.transform = 'translateY(8px)';
       setTimeout(() => toast.remove(), 250);
     }, 2800);
   }
 
   // --- Utilities ---
   hexToRgba(hex, alpha = 1) {
-    if (!hex) return `rgba(88, 166, 255, ${alpha})`;
+    if (!hex) return `rgba(82, 116, 91, ${alpha})`;
     let c = hex.replace('#', '');
     if (c.length === 3) c = c.split('').map(x => x + x).join('');
     const num = parseInt(c, 16);
