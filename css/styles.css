@@ -1460,7 +1460,6 @@ html[data-theme="dark"] .calendar-filter-chip {
   cursor: pointer;
   transition: border-color var(--transition-fast);
 }
-
 .control-select:hover {
   border-color: var(--primary);
 }
@@ -1987,7 +1986,6 @@ html[data-theme="dark"] .calendar-filter-chip {
   cursor: pointer;
   transition: border-color var(--transition-fast);
 }
-
 .kanban-status-select:hover {
   border-color: var(--primary);
 }
