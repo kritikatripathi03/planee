@@ -7,6 +7,9 @@
 class PlaneeUI {
   constructor() {
     this.toastContainer = document.getElementById('toast-container');
+    this._activeCustomSelect = null;
+    this._customSelectPortal = null;
+    this._customSelectGlobalsBound = false;
   }
 
   // Render crisp monochrome outline SVG icons (adapts via --icon-color)
@@ -204,29 +207,6 @@ class PlaneeUI {
     }
   }
 
-  // --- Render 4 Compact Overview Stat Cards ---
-  renderOverviewCards(stats, activeState) {
-    const totalEl = document.getElementById('stat-card-total');
-    const compEl = document.getElementById('stat-card-completed');
-    const pendEl = document.getElementById('stat-card-pending');
-    const overEl = document.getElementById('stat-card-overdue');
-
-    if (totalEl) totalEl.textContent = stats.total;
-    if (compEl) compEl.textContent = stats.completed;
-    if (pendEl) pendEl.textContent = stats.active;
-    if (overEl) overEl.textContent = stats.overdue;
-
-    document.querySelectorAll('.overview-stat-card').forEach(card => {
-      const f = card.getAttribute('data-stat-filter');
-      let active = false;
-      if (f === 'all') active = activeState.view === 'all' && activeState.status === 'all';
-      if (f === 'completed') active = activeState.view === 'completed' || (activeState.view === 'all' && activeState.status === 'completed');
-      if (f === 'active') active = activeState.view === 'all' && activeState.status === 'active';
-      if (f === 'overdue') active = activeState.view === 'overdue';
-      card.classList.toggle('is-active', active);
-    });
-  }
-
   // --- Render Interactive Monthly Calendar ---
   renderCalendar(year, month, selectedDate, tasks, onSelectDate) {
     const gridEl = document.getElementById('calendar-days-grid');
@@ -317,65 +297,6 @@ class PlaneeUI {
     return `${y}-${m}-${d}`;
   }
 
-  // --- Render Daily Schedule Card for Selected Calendar Date ---
-  renderDailySchedule(selectedDate, tasks) {
-    const headingEl = document.getElementById('schedule-date-heading');
-    const countEl = document.getElementById('schedule-count-badge');
-    const listEl = document.getElementById('daily-schedule-list');
-    if (!listEl) return;
-
-    const todayStr = window.store.getDateOffset(0);
-    const tomorrowStr = window.store.getDateOffset(1);
-
-    if (headingEl) {
-      if (selectedDate === todayStr) headingEl.textContent = "Today's Schedule";
-      else if (selectedDate === tomorrowStr) headingEl.textContent = "Tomorrow's Schedule";
-      else headingEl.textContent = `${this.formatReadableDate(selectedDate)}`;
-    }
-
-    const dayTasks = tasks
-      .filter(t => t.dueDate === selectedDate)
-      .sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return (a.dueTime || '23:59').localeCompare(b.dueTime || '23:59');
-      });
-
-    if (countEl) {
-      countEl.textContent = `${dayTasks.length} ${dayTasks.length === 1 ? 'task' : 'tasks'}`;
-    }
-
-    if (dayTasks.length === 0) {
-      listEl.innerHTML = `
-        <div class="schedule-empty">
-          <p>No tasks scheduled for ${selectedDate === todayStr ? 'today' : this.formatReadableDate(selectedDate)}.</p>
-        </div>
-      `;
-      return;
-    }
-
-    listEl.innerHTML = dayTasks.map(t => {
-      const cat = window.store.getCategoryById(t.categoryId);
-      const isOverdue = !t.completed && t.dueDate < todayStr;
-      const timeLabel = t.dueTime ? this.formatTime12h(t.dueTime) : 'Anytime';
-      return `
-        <div class="schedule-item ${t.completed ? 'is-completed' : ''} ${isOverdue ? 'is-overdue' : ''}" data-task-id="${t.id}">
-          <button type="button" class="schedule-check-btn task-checkbox-btn" title="${t.completed ? 'Mark open' : 'Mark completed'}" aria-label="Toggle completion">
-            <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-          <div class="schedule-item-body">
-            <div class="schedule-item-title">${this.escapeHTML(t.title)}</div>
-            <div class="schedule-item-meta">
-              <span class="cat-dot" style="background:${cat.color || 'var(--primary)'};"></span>
-              <span>${this.escapeHTML(cat.name)}</span>
-              ${isOverdue ? '<span class="schedule-overdue-tag">Overdue</span>' : ''}
-            </div>
-          </div>
-          <span class="schedule-item-time">${this.escapeHTML(timeLabel)}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
   // --- Render Categories in Sidebar ---
   renderCategoryList(activeCategoryId, onSelectCategory) {
     const listEl = document.getElementById('category-list');
@@ -421,6 +342,7 @@ class PlaneeUI {
           ${this.escapeHTML(c.name)}
         </option>
       `).join('');
+      this.initCustomSelect(sel);
     });
   }
 
@@ -494,7 +416,29 @@ class PlaneeUI {
 
     const todayStr = window.store.getDateOffset(0);
 
-    if (viewFilter === 'today' || viewFilter === 'overdue' || viewFilter === 'completed') {
+    if (viewFilter === 'completed') {
+      container.innerHTML = `
+        <div class="task-group">
+          <div class="task-group-header">
+            <span class="task-group-title text-sage">Completed</span>
+            <span class="task-group-badge">${tasks.length}</span>
+            <button type="button" class="clear-completed-inline-btn" data-action="clear-completed" title="Delete all completed tasks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              <span>Clear all</span>
+            </button>
+          </div>
+          <div class="task-list">
+            ${tasks.map(t => this.createTaskCardHTML(t)).join('')}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (viewFilter === 'today' || viewFilter === 'overdue') {
       container.innerHTML = `
         <div class="task-list">
           ${tasks.map(t => this.createTaskCardHTML(t)).join('')}
@@ -558,6 +502,13 @@ class PlaneeUI {
           <div class="task-group-header">
             <span class="task-group-title text-sage">Completed</span>
             <span class="task-group-badge">${completedTasks.length}</span>
+            <button type="button" class="clear-completed-inline-btn" data-action="clear-completed" title="Delete all completed tasks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              <span>Clear all</span>
+            </button>
           </div>
           <div class="task-list">
             ${completedTasks.map(t => this.createTaskCardHTML(t)).join('')}
@@ -585,6 +536,11 @@ class PlaneeUI {
     document.getElementById('kanban-count-in_progress').textContent = inProgressTasks.length;
     document.getElementById('kanban-count-completed').textContent = doneTasks.length;
 
+    const clearBoardBtn = document.getElementById('clear-completed-board-btn');
+    if (clearBoardBtn) {
+      clearBoardBtn.style.display = doneTasks.length > 0 ? 'inline-flex' : 'none';
+    }
+
     const renderCard = (t) => {
       const cat = window.store.getCategoryById(t.categoryId);
       const dateBadge = this.formatDueDateBadge(t.dueDate, t.dueTime);
@@ -599,7 +555,12 @@ class PlaneeUI {
               <span class="cat-dot" style="background:${cat.color || 'var(--primary)'};"></span>
               <span>${this.escapeHTML(cat.name)}</span>
             </span>
-            <span class="priority-tag ${pri.class}">${pri.label}</span>
+            <div class="kanban-card-top-right">
+              <span class="priority-tag ${pri.class}">${pri.label}</span>
+              <button type="button" class="task-action-btn btn-delete kanban-delete-btn" title="Delete Task" aria-label="Delete task">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
           </div>
 
           <div class="kanban-card-title-row">
@@ -631,6 +592,9 @@ class PlaneeUI {
     todoCards.innerHTML = todoTasks.map(renderCard).join('');
     inProgCards.innerHTML = inProgressTasks.map(renderCard).join('');
     completedCards.innerHTML = doneTasks.map(renderCard).join('');
+
+    const kanbanRoot = document.getElementById('view-kanban');
+    if (kanbanRoot) this.enhanceAllSelects(kanbanRoot);
   }
 
   // --- Render Schedule / Timeline View ---
@@ -728,6 +692,288 @@ class PlaneeUI {
       toast.style.transform = 'translateY(8px)';
       setTimeout(() => toast.remove(), 250);
     }, 2800);
+  }
+
+  // --- Theme-Matched Custom Select Dropdowns ---
+  _bindCustomSelectGlobals() {
+    if (this._customSelectGlobalsBound) return;
+    this._customSelectGlobalsBound = true;
+
+    document.addEventListener('click', (e) => {
+      if (!this._activeCustomSelect) return;
+      if (e.target.closest('#custom-select-portal') || e.target.closest('.custom-select')) return;
+      this.closeCustomSelectMenu(false);
+    });
+
+    document.addEventListener('scroll', (e) => {
+      if (!this._activeCustomSelect) return;
+      if (this._customSelectPortal && (e.target === this._customSelectPortal || this._customSelectPortal.contains(e.target))) {
+        return;
+      }
+      this.closeCustomSelectMenu(false);
+    }, true);
+
+    window.addEventListener('resize', () => {
+      if (this._activeCustomSelect) this.closeCustomSelectMenu(false);
+    });
+  }
+
+  _ensureCustomSelectPortal() {
+    if (this._customSelectPortal && document.body.contains(this._customSelectPortal)) {
+      return this._customSelectPortal;
+    }
+    let portal = document.getElementById('custom-select-portal');
+    if (!portal) {
+      portal = document.createElement('div');
+      portal.id = 'custom-select-portal';
+      portal.className = 'custom-select-menu';
+      portal.setAttribute('role', 'listbox');
+      portal.style.display = 'none';
+      document.body.appendChild(portal);
+    }
+    this._customSelectPortal = portal;
+    return portal;
+  }
+
+  _getSelectVariant(selectEl) {
+    if (selectEl.classList.contains('quick-select')) return 'pill';
+    if (selectEl.classList.contains('control-select')) return 'control';
+    if (selectEl.classList.contains('kanban-status-select')) return 'kanban';
+    if (selectEl.classList.contains('form-control')) return 'modal';
+    return 'control';
+  }
+
+  enhanceAllSelects(root = document) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('select').forEach(sel => this.initCustomSelect(sel));
+  }
+
+  initCustomSelect(selectEl) {
+    if (!selectEl) return;
+    this._bindCustomSelectGlobals();
+
+    if (selectEl.dataset.customSelectReady === '1') {
+      this.syncCustomSelect(selectEl);
+      return;
+    }
+
+    const parent = selectEl.parentNode;
+    if (!parent) return;
+
+    const variant = this._getSelectVariant(selectEl);
+    const wrapper = document.createElement('div');
+    wrapper.className = `custom-select custom-select--${variant}`;
+
+    parent.insertBefore(wrapper, selectEl);
+    wrapper.appendChild(selectEl);
+
+    selectEl.classList.add('sr-select-hidden');
+    selectEl.setAttribute('tabindex', '-1');
+    selectEl.setAttribute('aria-hidden', 'true');
+    selectEl.dataset.customSelectReady = '1';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (selectEl.title) trigger.title = selectEl.title;
+
+    trigger.innerHTML = `
+      <span class="custom-select-label"></span>
+      <svg class="custom-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6l4 4 4-4"/>
+      </svg>
+    `;
+    wrapper.appendChild(trigger);
+
+    wrapper._selectEl = selectEl;
+    wrapper._trigger = trigger;
+    selectEl._customWrapper = wrapper;
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (this._activeCustomSelect && this._activeCustomSelect.selectEl === selectEl) {
+        this.closeCustomSelectMenu(false);
+      } else {
+        this.openCustomSelectMenu(selectEl);
+      }
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      const isOpen = this._activeCustomSelect && this._activeCustomSelect.selectEl === selectEl;
+      if (!isOpen) {
+        if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.openCustomSelectMenu(selectEl);
+        }
+        return;
+      }
+
+      const portal = this._customSelectPortal;
+      const items = portal ? Array.from(portal.querySelectorAll('.custom-select-option')) : [];
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeCustomSelectMenu(true);
+      } else if (e.key === 'Tab') {
+        this.closeCustomSelectMenu(false);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!items.length) return;
+        const currIdx = items.findIndex(el => el.classList.contains('is-focused'));
+        let nextIdx = e.key === 'ArrowDown'
+          ? (currIdx + 1) % items.length
+          : (currIdx <= 0 ? items.length - 1 : currIdx - 1);
+        items.forEach(el => el.classList.remove('is-focused'));
+        items[nextIdx].classList.add('is-focused');
+        items[nextIdx].scrollIntoView?.({ block: 'nearest' });
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const focused = items.find(el => el.classList.contains('is-focused'));
+        if (focused) focused.click();
+      }
+    });
+
+    selectEl.addEventListener('focus', () => trigger.focus());
+    selectEl.addEventListener('change', () => this.syncCustomSelect(selectEl));
+
+    this.syncCustomSelect(selectEl);
+  }
+
+  syncCustomSelect(selectEl) {
+    if (!selectEl || !selectEl._customWrapper) return;
+    const trigger = selectEl._customWrapper._trigger;
+    const labelEl = trigger?.querySelector('.custom-select-label');
+    if (!labelEl) return;
+
+    const options = Array.from(selectEl.options || []);
+    const selectedOpt = options[selectEl.selectedIndex] || options.find(o => o.value === selectEl.value) || options[0];
+    labelEl.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+  }
+
+  syncAllCustomSelects() {
+    document.querySelectorAll('select[data-custom-select-ready="1"]').forEach(sel => {
+      this.syncCustomSelect(sel);
+    });
+  }
+
+  openCustomSelectMenu(selectEl) {
+    if (!selectEl || !selectEl._customWrapper) return;
+    const trigger = selectEl._customWrapper._trigger;
+    const portal = this._ensureCustomSelectPortal();
+
+    if (this._activeCustomSelect) {
+      this.closeCustomSelectMenu(false);
+    }
+
+    const options = Array.from(selectEl.options || []);
+    if (!options.length) return;
+
+    const variant = this._getSelectVariant(selectEl);
+    portal.className = `custom-select-menu custom-select-menu--${variant}`;
+
+    const selectedVal = selectEl.value;
+    portal.innerHTML = options.map((opt) => {
+      const isSelected = opt.value === selectedVal;
+      return `
+        <button
+          type="button"
+          class="custom-select-option ${isSelected ? 'is-selected is-focused' : ''}"
+          role="option"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          data-value="${this.escapeHTML(opt.value)}"
+        >
+          <span class="custom-select-option-check" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/>
+            </svg>
+          </span>
+          <span class="custom-select-option-text">${this.escapeHTML(opt.textContent.trim())}</span>
+        </button>
+      `;
+    }).join('');
+
+    portal.querySelectorAll('.custom-select-option').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const nextVal = btn.getAttribute('data-value');
+        const changed = selectEl.value !== nextVal;
+        selectEl.value = nextVal;
+        this.syncCustomSelect(selectEl);
+        this.closeCustomSelectMenu(true);
+        if (changed) {
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    });
+
+    // Position menu relative to trigger without clipping in overflow ancestors
+    portal.style.visibility = 'hidden';
+    portal.style.display = 'flex';
+    portal.classList.remove('is-open', 'is-above');
+
+    const rect = trigger.getBoundingClientRect ? trigger.getBoundingClientRect() : { left: 0, top: 0, bottom: 32, width: 140 };
+    const minMenuWidth = variant === 'kanban' ? 148 : 168;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const menuWidth = Math.min(Math.max(rect.width, minMenuWidth), vw - 16);
+    portal.style.width = `${Math.round(menuWidth)}px`;
+
+    const menuHeight = Math.min(portal.scrollHeight || 220, 260);
+    let left = rect.left;
+    if (left + menuWidth > vw - 8) {
+      left = Math.max(8, rect.right - menuWidth);
+    }
+    left = Math.max(8, left);
+
+    let top = rect.bottom + 6;
+    const fitsBelow = rect.bottom + 6 + menuHeight <= vh - 10;
+    const fitsAbove = rect.top - 6 - menuHeight >= 10;
+    if (!fitsBelow && fitsAbove) {
+      top = rect.top - 6 - menuHeight;
+      portal.classList.add('is-above');
+    } else {
+      top = Math.min(top, Math.max(8, vh - menuHeight - 8));
+    }
+
+    portal.style.left = `${Math.round(left)}px`;
+    portal.style.top = `${Math.round(top)}px`;
+    portal.style.visibility = 'visible';
+
+    trigger.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    this._activeCustomSelect = { selectEl, trigger };
+
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => fn();
+    raf(() => {
+      if (this._activeCustomSelect && this._activeCustomSelect.selectEl === selectEl) {
+        portal.classList.add('is-open');
+      }
+    });
+  }
+
+  closeCustomSelectMenu(restoreFocus = false) {
+    if (!this._activeCustomSelect) return false;
+    const { trigger } = this._activeCustomSelect;
+    this._activeCustomSelect = null;
+
+    if (trigger) {
+      trigger.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && typeof trigger.focus === 'function') {
+        trigger.focus();
+      }
+    }
+
+    if (this._customSelectPortal) {
+      this._customSelectPortal.classList.remove('is-open', 'is-above');
+      this._customSelectPortal.style.display = 'none';
+    }
+    return true;
   }
 
   // --- Utilities ---
