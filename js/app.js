@@ -43,12 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
    * ====================================================================== */
   function showLoginScreen() {
     document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app-screen').style.display   = 'none';
+    document.getElementById('app-screen').style.display = 'none';
   }
 
   function hideLoginScreen() {
     document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app-screen').style.display   = 'flex';
+    document.getElementById('app-screen').style.display = 'flex';
   }
 
   document.getElementById('guest-signin-btn').addEventListener('click', async () => {
@@ -377,11 +377,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const map = {
-      all:       ['All Tasks',  'Everything across your planner'],
-      today:     ['Today',      'Tasks scheduled for today'],
-      upcoming:  ['Upcoming',   'Scheduled ahead'],
-      overdue:   ['Overdue',    'Tasks past their due date'],
-      completed: ['Completed',  'Finished tasks archive'],
+      all: ['All Tasks', 'Everything across your planner'],
+      today: ['Today', 'Tasks scheduled for today'],
+      upcoming: ['Upcoming', 'Scheduled ahead'],
+      overdue: ['Overdue', 'Tasks past their due date'],
+      completed: ['Completed', 'Finished tasks archive'],
     };
     const [title, sub] = map[state.view] || map.all;
     titleEl.textContent = title;
@@ -921,12 +921,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================================
-   * Botanical Theme Controller (Light & Dark + System Preference)
+   * Theme Controller (Light -> Dark -> Black -> Light + System Preference)
    * ====================================================================== */
+  const THEME_CYCLE = ['light', 'dark', 'black'];
+
   function setupTheme() {
     const saved = localStorage.getItem('planee_theme');
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+    const initial = THEME_CYCLE.includes(saved) ? saved : (prefersDark ? 'dark' : 'light');
+    applyTheme(initial);
 
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
@@ -939,22 +942,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function toggleTheme() {
     const current = document.documentElement.getAttribute('data-theme') || 'light';
-    const next = current === 'dark' ? 'light' : 'dark';
+    const idx = THEME_CYCLE.indexOf(current);
+    const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
     applyTheme(next);
     localStorage.setItem('planee_theme', next);
   }
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
+    const normalized = THEME_CYCLE.includes(theme) ? theme : 'light';
+    document.documentElement.setAttribute('data-theme', normalized);
+    const btn = document.getElementById('theme-toggle-btn');
     const icon = document.getElementById('theme-label-icon');
     const text = document.getElementById('theme-label-text');
     if (icon && text) {
-      if (theme === 'dark') {
-        icon.innerHTML = window.ui.renderIcon('sun');
-        text.textContent = 'Light';
-      } else {
+      if (normalized === 'light') {
         icon.innerHTML = window.ui.renderIcon('moon');
         text.textContent = 'Dark';
+        if (btn) btn.title = 'Current: Light — Click for Dark theme';
+      } else if (normalized === 'dark') {
+        icon.innerHTML = window.ui.renderIcon('eclipse');
+        text.textContent = 'Black';
+        if (btn) btn.title = 'Current: Dark — Click for Black theme';
+      } else {
+        icon.innerHTML = window.ui.renderIcon('sun');
+        text.textContent = 'Light';
+        if (btn) btn.title = 'Current: Black — Click for Light theme';
       }
     }
   }
