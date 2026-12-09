@@ -1,7 +1,7 @@
 {
   "name": "planee",
   "version": "3.2.0",
-  "description": "Developer Terminal Task Planner powered by Firebase Firestore — tasks, due dates, Office/Personal categories, Kanban board, and cloud sync.",
+  "description": "Botanical minimal daily planner powered by Firebase Firestore — interactive calendar, notebooks, Board/List/Timeline views, three-theme support (Light, Dark, Black), and cloud sync.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,11 +10,12 @@
   },
   "keywords": [
     "todo",
+    "daily-planner",
+    "kanban",
     "tasks",
     "firebase",
     "firestore",
-    "terminal",
-    "developer",
+    "botanical-ui",
     "productivity"
   ],
   "author": "",

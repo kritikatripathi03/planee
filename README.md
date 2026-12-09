@@ -1,61 +1,79 @@
-# 💻 Planee — Developer Terminal Task Manager
+# Planee — Botanical Daily Planner
 
 [![CI/CD Pipeline](https://github.com/kritikatripathi03/planee/actions/workflows/deploy.yml/badge.svg)](https://github.com/kritikatripathi03/planee/actions/workflows/deploy.yml)
+[![Live App on AWS Amplify](https://img.shields.io/badge/Live-AWS%20Amplify-52745B?logo=aws-amplify&logoColor=white)](https://main.d3ju1mpjuhkqin.amplifyapp.com/)
 
-[![Deployment Status](https://img.shields.io/badge/Deployment-AWS%20Amplify-FF9900?logo=aws-amplify&logoColor=white)](https://github.com/kritikatripathi03/planee/deployments)
-
-A clean, developer & terminal-inspired task management application with **Firestore cloud sync** and **local offline mode**. Engineered with a minimalist coding environment aesthetic featuring macOS terminal headers, monospace typography, status tags, and both **Dark** and **Light** developer themes — with **zero purple** and **no game mechanics**.
-
----
-
-## 🎨 Theme & Aesthetic
-
-* **Terminal / IDE Interface**: Window controls (`● ● ●`), bash prompts (`>_ planee cli`), shell header (`~/workspace git:(main)`), and code syntax markers.
-* **Color Palette**:
-  * **Dark Mode** (Default): GitHub Dark / Alacritty inspired (`#0d1117` canvas, `#161b22` cards, `#2ea043` terminal green, `#58a6ff` cyan, `#d29922` amber, `#f85149` red).
-  * **Light Mode**: GitHub Light / Terminal Paper inspired (`#f6f8fa` canvas, `#ffffff` cards, `#1a7f37` forest green, `#0969da` blue).
-  * **Zero Purple**: Completely replaced with classic terminal green, amber, cyan, and red accents.
-* **No Game Mechanics**: Clean, distraction-free productivity without XP, levels, streaks, or arcade sounds.
+Planee is a clean, botanical minimal daily planner built with vanilla HTML, CSS, JavaScript, and **Firebase Firestore** cloud sync (with automatic local storage fallback in Guest Mode).
 
 ---
 
-## 🚀 How to Run the App
+## Visual Aesthetic & Themes
 
-### Option 1: Instant Local / Offline Mode (No Server Required)
-Open [index.html](file:///Users/kritikatripathi/Documents/projects/planee/index.html) directly in your browser.
-* On the developer terminal screen, click:  
-  `$ ./launch-guest-session.sh`
-* Launches instantly with full task management, subtasks, categories, and browser storage persistence.
+Designed with **Inter** and **DM Sans** typography, soft shadows, rounded surfaces, custom theme-matched dropdown menus, and **zero purple**:
 
-### Option 2: Full Cloud Mode with Google Sign-In (Firebase Firestore)
-Because OAuth 2.0 security prevents popups on `file:///` URLs, launch the zero-dependency Node server:
+- **Light**: Botanical sage canvas (`#F5F7F2`), soft sage sidebar (`#EEF2E9`), white cards (`#FFFFFF`), forest green actions (`#52745B`).
+- **Dark**: Deep botanical moss (`#202922` canvas, `#263229` sidebar, `#29362D` cards, `#91B69A` sage accents).
+- **Black**: Obsidian true-black surfaces (`#080908` canvas, `#0F1010` sidebar, `#141515` cards) retaining the green action buttons and semantic accents.
+
+Click the header theme pill to cycle **Light → Dark → Black → Light** (saved in `localStorage`, with system theme fallback on first visit).
+
+---
+
+## Key Features
+
+- **Daily Planner Dashboard**:
+  - Time-based **Welcome Hero** with today's date, daily progress ring, and an **Up Next** task preview.
+  - **Quick-Add Composer** with notebook picker, priority selector, date presets (`Today`, `Tomorrow`, `Next week`), and custom due date.
+  - **Interactive Monthly Calendar** with task status dots (`open`, `overdue`, `done`):
+    - **Single click** selects a day as the quick-add due date and default modal date.
+    - **Double click** toggles workspace filtering to tasks due on that date.
+- **3 Workspace Views** (Board default):
+  - **Board (Kanban)**: Columns for **To Do**, **In Progress**, and **Completed**, with inline status dropdowns, per-card quick delete, and a column **Clear all** button for completed tasks.
+  - **List**: Grouped sections (`Overdue`, `Today`, `Upcoming`, `Completed`) with inline actions and `Clear all`.
+  - **Timeline**: Chronological day-by-day task agenda.
+- **Notebooks & Filtering**:
+  - Smart views (`All Tasks`, `Today`, `Upcoming`, `Overdue`, `Completed`) + custom color-coded notebooks (`Personal`, `Office Work`, `Learning & Study`, `Shopping & Errands`, `Health & Fitness`, plus custom notebooks).
+  - Live search, status pills (`All`, `Active`, `Completed`), priority filter, and multi-mode sorting.
+- **Task Details & Checklists**: Subtasks with progress counters, descriptions, due times, tags, and an in-app confirmation modal (`#confirm-modal`) for deletions.
+- **Keyboard Shortcuts**:
+  - `/` — Focus search bar
+  - `N` — Open New Task modal
+  - `Esc` — Close open dropdown menus, confirmation dialog, or modals
+
+---
+
+## Running Locally
+
+### Option 1: Full Cloud Sync with Google Sign-In (Recommended)
+Google OAuth popups require an HTTP origin (`localhost:8080`). Start the zero-dependency Node server:
+
 ```bash
 npm start
 # or
 node server.js
 ```
-Open **[http://localhost:8080](http://localhost:8080)** in your browser and click:  
-`$ gcloud auth login --account=google`
+
+Then open [http://localhost:8080](http://localhost:8080) and click **Continue with Google** (or **Continue as Guest**).
+
+### Option 2: Instant Offline Guest Mode
+Open [index.html](file:///Users/kritikatripathi/Documents/projects/planee/index.html) directly in a browser and click **Continue as Guest** for local browser persistence via `localStorage`.
 
 ---
 
-## 🔥 Firebase Setup & Security Rules
+## Firebase Setup & Security Rules
 
-### Project Configuration
 | Property | Value |
 |---|---|
 | **Project ID** | `planee-b3710` |
-| **Database** | Firestore (Native mode) |
-| **SDK** | Firebase JS SDK v10 (compat CDN) |
+| **Database** | Cloud Firestore |
+| **SDK** | Firebase JS SDK v10 (`compat` CDN) |
 
-### 🔒 Firestore Security Rules (Per-User Isolation, No Expiration)
-In the [Firebase Console → Firestore Database → Rules](https://console.firebase.google.com/project/planee-b3710/firestore/rules), set:
+Recommended per-user Firestore rules:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each user can read and write only their own tasks & categories
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
@@ -63,44 +81,31 @@ service cloud.firestore {
 }
 ```
 
-* ✅ **Permanent**: No 30-day expiration window.
-* ✅ **Isolated**: Authenticated users can only read/write their own `/users/{uid}/tasks` collection.
-* ✅ **Secure**: Resolves the "security rules are defined as public" warning.
+---
+
+## Deployment & CI/CD
+
+- **Hosting**: Deployed statically via **AWS Amplify Hosting** connected to `main` using [amplify.yml](file:///Users/kritikatripathi/Documents/projects/planee/amplify.yml).
+- **CI Pipeline**: [.github/workflows/deploy.yml](file:///Users/kritikatripathi/Documents/projects/planee/.github/workflows/deploy.yml) runs `node --check` syntax checks on all JavaScript files, verifies core static assets on pushes/PRs to `main`, and updates the GitHub `Production` environment status.
 
 ---
 
-## ⚡ Core Features
+## Project Structure
 
-* 💼 **Categories**: Built-in **Office work** (`[office]`) and **Personal work** (`[personal]`), plus custom category creation with color coding.
-* 📅 **Due Dates & Timing**: Overdue countdowns (`overdue: -2d`), due today badges (`due: today`), and ISO datetime scheduling.
-* 🎯 **Developer Priority Levels**: `!CRIT` (Critical), `!HIGH` (High), `!MED` (Medium), `!LOW` (Low).
-* 📋 **3 Workspace Views**:
-  * **List**: Clean terminal list view with inline completion and action buttons.
-  * **Kanban**: Status pipeline (`to_do`, `in_progress`, `completed`).
-  * **Timeline**: Chronological day-by-day task agenda.
-* ☑️ **Subtask Checklist**: Break tasks down into steps with progress trackers (`[1/3]`).
-* 🔍 **Grep Search & Filters**: Live filter by keyword, category, priority, and date range.
-* ⌨️ **Keyboard Shortcuts**:
-  * `/` : Focus grep search bar
-  * `N` : Open new task modal
-  * `Esc` : Close modal
-* 💾 **Dual-Mode Persistence**: Real-time Firestore sync when logged in via Google; automatic fallback to local storage in guest mode.
-
----
-
-## 📁 Project Structure
-
-```
+```text
 planee/
-├── index.html              # Terminal UI layout & modal views
+├── index.html                  # App shell, bento planner layout, modals
 ├── css/
-│   └── styles.css          # Terminal design system, dark & light themes
+│   └── styles.css              # Light / Dark / Black design tokens & components
 ├── js/
-│   ├── firebase-config.js  # Firebase app initialisation & auth/db instances
-│   ├── store.js            # Dual Firestore / local store engine
-│   ├── ui.js               # Terminal rendering engine (cards, kanban, timeline)
-│   └── app.js              # Event bindings, keyboard shortcuts, theme toggle
-├── server.js               # Lightweight zero-dependency HTTP server
-├── package.json            # Scripts & metadata
-└── README.md               # Documentation & setup guide
+│   ├── firebase-config.js      # Firebase initialisation & auth/Firestore setup
+│   ├── store.js                # Dual Firestore / localStorage task & notebook store
+│   ├── ui.js                   # View renderers, calendar, and custom dropdown portal
+│   └── app.js                  # State management, shortcuts, modals, theme switcher
+├── .github/workflows/
+│   └── deploy.yml              # GitHub Actions syntax/asset checks & deploy status
+├── amplify.yml                 # AWS Amplify static hosting spec
+├── server.js                   # Zero-dependency local HTTP server (port 8080)
+├── package.json                # Metadata & local run scripts
+└── README.md                   # Project documentation
 ```

@@ -77,7 +77,7 @@ class PlaneeUI {
   }
 
   // Helper: Format Due Date Badge
-  formatDueDateBadge(dueDate, dueTime) {
+  formatDueDateBadge(dueDate, dueTime, isCompleted = false) {
     if (!dueDate) return { text: 'No due date', className: 'no-date', isOverdue: false };
 
     const todayStr = window.store.getDateOffset(0);
@@ -88,7 +88,12 @@ class PlaneeUI {
     let className = 'upcoming';
     let isOverdue = false;
 
-    if (dueDate === todayStr) {
+    if (isCompleted) {
+      if (dueDate === todayStr) label = 'Today';
+      else if (dueDate === tomorrowStr) label = 'Tomorrow';
+      else label = this.formatReadableDate(dueDate);
+      className = 'upcoming';
+    } else if (dueDate === todayStr) {
       label = 'Today';
       className = 'today';
     } else if (dueDate === tomorrowStr) {
@@ -350,7 +355,7 @@ class PlaneeUI {
   // --- Render Task Card (List & Timeline) ---
   createTaskCardHTML(task) {
     const category = window.store.getCategoryById(task.categoryId);
-    const dateBadge = this.formatDueDateBadge(task.dueDate, task.dueTime);
+    const dateBadge = this.formatDueDateBadge(task.dueDate, task.dueTime, task.completed);
     const completedSubtasks = (task.subtasks || []).filter(st => st.completed).length;
     const totalSubtasks = (task.subtasks || []).length;
     const pri = this.formatPriority(task.priority);
@@ -544,7 +549,7 @@ class PlaneeUI {
 
     const renderCard = (t) => {
       const cat = window.store.getCategoryById(t.categoryId);
-      const dateBadge = this.formatDueDateBadge(t.dueDate, t.dueTime);
+      const dateBadge = this.formatDueDateBadge(t.dueDate, t.dueTime, t.completed);
       const pri = this.formatPriority(t.priority);
       const subtasks = t.subtasks || [];
       const doneSub = subtasks.filter(s => s.completed).length;
@@ -624,10 +629,11 @@ class PlaneeUI {
     sortedDates.forEach(date => {
       let dateTitle = this.formatReadableDate(date);
       let badgeStyle = '';
+      const hasOpenOverdue = dateGroups[date].some(t => !t.completed);
       if (date === todayStr) {
         dateTitle = `Today · ${this.formatReadableDate(date)}`;
         badgeStyle = 'badge-amber';
-      } else if (date < todayStr && date !== 'Unassigned') {
+      } else if (date < todayStr && date !== 'Unassigned' && hasOpenOverdue) {
         dateTitle = `Overdue · ${this.formatReadableDate(date)}`;
         badgeStyle = 'badge-red';
       }
